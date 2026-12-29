@@ -77,7 +77,7 @@ class LocalHTTPTests(unittest.TestCase):
     def test_public_assets(self):
         for path in ["/", "/static/site.css", "/static/site.js", "/static/icons.js",
                      "/static/catalogue.js", "/static/directory.js", "/static/logo-for-site.png", "/static/favicon.png",
-                     "/static/campus-1440.webp", "/static/campus-720.webp"]:
+                     "/static/journey-1440.webp", "/static/journey-720.webp"]:
             code, content, _ = self.make_request(path)
             self.assertEqual(code, 200)
             self.assertTrue(content)

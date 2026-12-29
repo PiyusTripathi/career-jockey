@@ -52,3 +52,16 @@ The local launcher is strictly for review. Only expose the Django WSGI applicati
 5. Run an authorized staging enquiry through Turnstile, PostgreSQL and the admissions inbox. Verify failure handling and notification monitoring. An email delivery failure is logged after the enquiry is committed. Check the admin regularly because there is no automatic mail retry queue.
 
 No public hosting or DNS changes are part of the local review.
+
+## Campus photo previews
+
+Replace the preview thumbnails with approved campus photography before publication. Use the matching school ID in static/colleges or change the image path in static/catalogue.js. A landscape image at least 800px wide is recommended.
+
+- graphic-era  https://dl.geu.ac.in/uploads/image/qXNfrGmJ-unleash-your-potential-at-graphic-era-university.jpg
+- upes  https://upeswebsitecdn-prod-hphqfhc0b8h2ffhf.a02.azurefd.net/drupal-data/2024-08/UPES-4.jpeg
+- dit  https://www.dituniversity.edu.in/uploads/blog/Screen-Shot-2018-12-07-at-5.05.40-PM-1.png
+- uu  https://www.uudoon.in/assets/images/banner-slide-3.jpg
+- srhu  https://images1.livehindustan.com/uploadimage/library/2022/03/28/16_9/16_9_6/swami_rama_himalayan_university_jollygrant__1648468236.jpg
+- christ  https://images.shiksha.com/mediadata/images/1746504440phpnMwCvR.jpeg
+- muj  https://conference.manipal.edu/ARIIA2024/images/slider/4.%20MU%20Jaipur.jpg
+- nmims  https://nmims.edu/images/nmimsbuilding2.jpg

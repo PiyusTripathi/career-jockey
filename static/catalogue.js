@@ -1,6 +1,7 @@
 const institutions = [
   {
     "id": "graphic-era",
+    "image": "static/colleges/graphic-era.png",
     "name": "Graphic Era (Deemed to be University)",
     "city": "Dehradun",
     "keywords": "GEU Graphic Era University",
@@ -39,6 +40,7 @@ const institutions = [
   },
   {
     "id": "upes",
+    "image": "static/colleges/upes.png",
     "name": "UPES",
     "city": "Dehradun",
     "keywords": "University of Petroleum and Energy Studies",
@@ -67,6 +69,7 @@ const institutions = [
   },
   {
     "id": "dit",
+    "image": "static/colleges/dit.png",
     "name": "DIT University",
     "city": "Dehradun",
     "keywords": "Dehradun Institute of Technology",
@@ -85,6 +88,7 @@ const institutions = [
   },
   {
     "id": "uu",
+    "image": "static/colleges/uu.png",
     "name": "Uttaranchal University",
     "city": "Dehradun",
     "keywords": "online uu",
@@ -133,6 +137,7 @@ const institutions = [
   },
   {
     "id": "srhu",
+    "image": "static/colleges/srhu.png",
     "name": "Swami Rama Himalayan University",
     "city": "Dehradun",
     "keywords": "SRHU Himalayan Institute of Medical Sciences Jolly Grant",
@@ -151,6 +156,7 @@ const institutions = [
   },
   {
     "id": "christ",
+    "image": "static/colleges/christ.png",
     "name": "CHRIST University",
     "city": "Bengaluru",
     "keywords": "Bangalore Central Campus",
@@ -169,6 +175,7 @@ const institutions = [
   },
   {
     "id": "muj",
+    "image": "static/colleges/muj.png",
     "name": "Manipal University Jaipur",
     "city": "Jaipur",
     "keywords": "MUJ",
@@ -187,6 +194,7 @@ const institutions = [
   },
   {
     "id": "nmims",
+    "image": "static/colleges/nmims.png",
     "name": "NMIMS School of Law",
     "city": "Mumbai",
     "keywords": "Kirit P. Mehta School of Law",

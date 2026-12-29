@@ -1,20 +1,23 @@
     <section class="hero" aria-labelledby="hero-title">
-      <div class="scene" aria-hidden="true">
-        <img src="static/campus-1440.webp" srcset="static/campus-720.webp 720w, static/campus-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 66vw" width="1440" height="960" fetchpriority="high" alt="">
+      <div class="scene">
+        <img src="static/journey-1440.webp" srcset="static/journey-720.webp 720w, static/journey-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 48vw" width="1440" height="960" fetchpriority="high" alt="">
+        <video class="students-loop" data-src="static/student-story.mp4" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+        <div class="orbit" aria-hidden="true"><i data-icon="GraduationCap"></i></div>
+        <button class="campus-link" data-browse=""><i data-icon="Landmark"></i>Explore colleges<i data-icon="ArrowUpRight"></i></button>
       </div>
       <div class="wrap hero-inner">
         <div class="intro">
-          <h1 id="hero-title">Find the right<br>college <em>for you.</em></h1>
-          <p>Compare courses, explore colleges and get free admission guidance from a counsellor.</p>
+          <h1 id="hero-title">Find your<br><em>dream college.</em></h1>
+          <p>Explore colleges, compare courses and get free guidance from an admission counsellor.</p>
           <form role="search" id="finder" autocomplete="off">
             <div class="searchbox">
               <i data-icon="Search"></i>
               <input id="query" type="search" maxlength="100" aria-label="Search colleges, courses or cities" placeholder="College, course or city" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false">
-              <button class="primary" type="submit">Search</button>
+              <button class="primary" type="submit">Search <i data-icon="ArrowRight"></i></button>
             </div>
             <div role="listbox" aria-label="Search suggestions" id="suggestions" hidden></div>
           </form>
-          <div class="popular"><span>Popular searches</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
+          <div class="popular"><span>Popular</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
         </div>
       </div>
     </section>

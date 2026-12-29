@@ -22,6 +22,25 @@
     return node;
   }
   $$('i[data-icon]').forEach(i => i.append(icon(i.dataset.icon)));
+  const film = $('.students-loop');
+  const motion = matchMedia('(prefers-reduced-motion: reduce)');
+  function syncStory(){
+    if(motion.matches || navigator.connection?.saveData ||
+       ['slow-2g','2g','3g'].includes(navigator.connection?.effectiveType)){
+      film.pause();
+      film.hidden = true;
+      return;
+    }
+    if(!film.src) film.src = film.dataset.src;
+    film.muted = true;
+    film.play().catch(()=>{film.hidden = true;});
+  }
+  if(film.canPlayType('video/mp4')){
+    film.onplaying = ()=>{film.hidden = false;};
+    film.onerror = ()=>{film.hidden = true;};
+    motion.addEventListener('change', syncStory);
+    syncStory();
+  }
   const streams = $$('.subjects button').map(b => b.dataset.stream);
   const all = institutions.flatMap(school => school.programmes.map(p => ({...p, school})));
   const courseNames = [...new Set(all.map(p => p.title))];
@@ -144,6 +163,20 @@
   stream.onchange=city.onchange=()=>refresh();
   more.onclick=()=>{const current=limit;limit+=4;draw();$$('.school h3 button')[current]?.focus({preventScroll:true});};
   function refresh(){limit=4;draw();}
+  function campusPhoto(school){
+    const frame=el('div',null,'campus-photo');
+    frame.append(icon('Landmark'));
+    if(school.image){
+      const image=el('img');
+      image.alt=school.name+' campus';
+      image.loading='lazy';
+      image.decoding='async';
+      image.onerror=()=>image.remove();
+      image.src=school.image;
+      frame.append(image);
+    }
+    return frame;
+  }
   function draw(){
     const q=filter.value.trim();
     const rows=Directory.search(institutions,all,{phrase:q,stream:stream.value,city:city.value,mode});
@@ -176,7 +209,10 @@
       };
       label.prepend(check);
       actions.append(label,button('Enquire now',()=>request('Enquiry',focus),'outline'));
-      card.append(left,middle,actions);
+      const photo=button('',()=>details(school,programmes),'photo-link');
+      photo.setAttribute('aria-label','View '+school.name);
+      photo.append(campusPhoto(school),icon('ArrowUpRight'));
+      card.append(photo,left,middle,actions);
       results.append(card);
     }
     more.hidden=rows.length<=limit;
@@ -205,6 +241,7 @@
   }
   function details(school,programmes){
     show(school.name);
+    body.append(campusPhoto(school));
     body.append(el('p',school.city+' · Fees and entry requirements are available from the institution.'));
     for(const p of programmes) {
       const row=el('div',null,'course-row');
@@ -252,6 +289,63 @@
     scroll.append(table);
     body.append(scroll,button('Discuss my shortlist',()=>request('Counselling',null,picks),'primary'));
   }
+  const office = $('#office-address').textContent;
+  const whatsapp = $('#quick-whatsapp');
+  const mobile = footerDetails.whatsapp.replace(/[\s()-]/g,'').replace(/^\+?91(?=\d{10}$)/,'');
+  if(/^[6-9]\d{9}$/.test(mobile)){
+    const message = 'Hi Career Jockey! I would like help choosing a college and course.';
+    whatsapp.href = 'https://wa.me/91'+mobile+'?text='+encodeURIComponent(message);
+    whatsapp.hidden = false;
+  }
+  const destination = encodeURIComponent(office + ', India');
+  $('#office-map').href = 'https://www.google.com/maps/dir/?api=1&destination=' + destination;
+  $('#footer-year').textContent = new Date().getFullYear();
+  $$('[data-profile]').forEach(link=>{
+    const url=footerDetails[link.dataset.profile];
+    if(!url || !/^https:\/\//i.test(url)){
+      link.setAttribute('aria-disabled','true');
+      link.title=(link.getAttribute('aria-label')||'Portfolio')+' link coming soon';
+      return;
+    }
+    link.href=url;
+    link.target='_blank';
+    link.rel='noopener noreferrer';
+  });
+  for(const [field,scheme] of [['phone','tel:'],['email','mailto:']]){
+    const value=footerDetails[field];
+    if(!value)continue;
+    const link=field==='phone' ? $('#office-phone') : $('#office-email');
+    link.textContent=value;
+    link.href=scheme+value;
+    link.hidden=false;
+  }
+  function aboutOffice(){
+    const founder=footerDetails.founder;
+    body.append(el('h3','Our founder'));
+    const bio=el('div',null,'founder-bio');
+    if(founder.name){
+      if(founder.photo){
+        const portrait=el('img');
+        portrait.src=founder.photo;
+        portrait.alt=founder.name;
+        portrait.onerror=()=>portrait.remove();
+        bio.append(portrait);
+      }
+      const summary=el('div');
+      summary.append(el('strong',founder.name),el('p',founder.bio));
+      bio.append(summary);
+    }else bio.append(el('p','Founder profile coming soon.'));
+    body.append(bio,el('h3','Visit our office'),el('p',office));
+    const map=el('iframe',null,'office-frame');
+    map.title='Career Jockey office in Dehradun on Google Maps';
+    map.loading='lazy';
+    map.referrerPolicy='no-referrer-when-downgrade';
+    map.src='https://maps.google.com/maps?q='+destination+'&z=16&output=embed';
+    const directions=$('#office-map').cloneNode(true);
+    directions.removeAttribute('id');
+    directions.className='plain-link';
+    body.append(map,directions);
+  }
   function info(key){
     closeNav();
     if(key==='courses'){
@@ -262,12 +356,13 @@
     }
     const pages={
       scholarships:['Scholarship guidance','Scholarship rules vary by college and course. Tell us what you want to study and where. A counsellor can help you check the eligibility criteria, documents and deadlines.','The institution decides eligibility and awards.'],
-      about:['About Career Jockey','We provide college admission counselling from Dehradun. We help students and families compare on-campus and online programmes, understand entry requirements and plan applications.','Visit us at 13-B Dharampur Chowk, Dehradun, Uttarakhand.'],
-      privacy:['Privacy','Career Jockey uses the contact details, course preferences, shortlist and message you submit to respond to your enquiry. We also record the campaign source where available.','To request a correction or deletion, contact the team at 13-B Dharampur Chowk, Dehradun. Please keep identity documents and financial information out of the form.'],
-      terms:['Terms of use','The directory links to publicly available university information. A listing does not indicate a partnership or guarantee admission. Please verify fees, eligibility and dates with the university.','An enquiry requests guidance from Career Jockey. It does not constitute an application to a university.']
+      about:['About Career Jockey','We provide college admission counselling from Dehradun. We help students and families compare on-campus and online programmes, understand entry requirements and plan applications.'],
+      privacy:['Privacy Policy','Career Jockey uses the contact details, course preferences, shortlist and message you submit to respond to your enquiry. We also record the campaign source where available.','To request a correction or deletion, contact the team at 13-B Dharampur Chowk, Dehradun. Please keep identity documents and financial information out of the form.'],
+      terms:['Terms & Conditions','The directory links to publicly available university information. A listing does not indicate a partnership or guarantee admission. Please verify fees, eligibility and dates with the university.','An enquiry requests guidance from Career Jockey. It does not constitute an application to a university.']
     };
     const [title,...paragraphs]=pages[key];show(title);
     paragraphs.forEach(copy=>body.append(el('p',copy)));
+    if(key==='about')aboutOffice();
     if(key==='about'||key==='scholarships')body.append(button('Request free counselling',()=>request(key==='scholarships'?'Scholarship':'Counselling'),'primary'));
   }
   $$('[data-info]').forEach(b=>b.onclick=()=>info(b.dataset.info));
