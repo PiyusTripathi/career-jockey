@@ -1,0 +1,33 @@
+  <aside id="tray" aria-label="Selected colleges" hidden>
+    <div class="wrap"><div id="selections"></div><button class="primary" id="compare">Compare</button><button class="icon-button" id="clear-all" aria-label="Clear comparison"><i data-icon="X"></i></button></div>
+  </aside>
+  <p id="notice" role="status" hidden></p>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="sheet">
+      <button class="close icon-button" aria-label="Close" data-close><i data-icon="X"></i></button>
+      <h2 id="panel-title"></h2>
+      <div id="panel-body"></div>
+    </div>
+  </dialog>
+  <dialog id="contact" aria-labelledby="form-title">
+    <div class="sheet">
+      <button class="close icon-button" aria-label="Close" data-close><i data-icon="X"></i></button>
+      <h2 id="form-title">Free admission counselling</h2>
+      <p id="context"></p>
+      <form id="lead" method="post" action="/api/enquiries/">
+        <div class="fields">
+          <label>Full name<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
+          <label>Mobile number<span class="mobile"><span>+91</span><input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="22" required></span></label>
+          <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label>City<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80"></label>
+          <label class="full">Course of interest<span class="select"><select name="course" required></select><i data-icon="ChevronDown"></i></span></label>
+          <label class="full">Questions <span class="optional">(optional)</span><textarea name="message" maxlength="1200" rows="2"></textarea></label>
+        </div>
+        <label class="consent"><input name="consent" type="checkbox" required> I agree to be contacted by Career Jockey about my enquiry.</label>
+        <div id="challenge"></div>
+        <p id="form-error" role="alert"></p>
+        <button type="submit" class="primary">Request a call</button>
+      </form>
+      <div id="saved" hidden><p>Your request has been saved. Keep your reference number for follow-up.</p><button class="outline" data-close>Done</button></div>
+    </div>
+  </dialog>

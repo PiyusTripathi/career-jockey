@@ -1,0 +1,35 @@
+    <section class="wrap streams" id="streams" aria-labelledby="stream-title">
+      <div class="section-head">
+        <h2 id="stream-title">Explore by stream</h2>
+        <button class="plain-link" data-info="courses">View all courses <i data-icon="ChevronRight"></i></button>
+      </div>
+      <div class="subjects">
+        <button data-stream="Engineering"><i data-icon="DraftingCompass"></i>Engineering</button>
+        <button data-stream="Management"><i data-icon="BriefcaseBusiness"></i>Management</button>
+        <button data-stream="Medical"><i data-icon="Stethoscope"></i>Medical</button>
+        <button data-stream="Law"><i data-icon="Scale"></i>Law</button>
+        <button data-stream="Commerce"><i data-icon="ChartNoAxesCombined"></i>Commerce</button>
+        <button data-stream="Computer Applications"><i data-icon="Laptop"></i>Computer Applications</button>
+      </div>
+    </section>
+
+    <section class="wrap directory" id="colleges" aria-labelledby="directory-title">
+      <div class="section-head">
+        <h2 id="directory-title" tabindex="-1">Colleges &amp; universities</h2>
+        <div class="modes" role="group" aria-label="Study mode">
+          <button data-mode="" aria-pressed="true">All</button>
+          <button data-mode="Regular" aria-pressed="false">On campus</button>
+          <button data-mode="Online" aria-pressed="false">Online</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label class="find-in"><i data-icon="Search"></i><input id="filter-query" type="search" maxlength="100" placeholder="College, course or city" aria-label="Filter results by college, course or city"></label>
+        <label class="select"><select id="stream" aria-label="Filter by stream"><option value="">All streams</option></select><i data-icon="ChevronDown"></i></label>
+        <label class="select"><select id="city" aria-label="Filter by city"><option value="">All cities</option></select><i data-icon="ChevronDown"></i></label>
+        <button id="reset">Reset</button>
+      </div>
+      <p role="status" id="count"></p>
+      <div id="results"></div>
+      <noscript>Enable JavaScript to search the directory and send a counselling request.</noscript>
+      <button class="outline" id="more" hidden>Show more colleges</button>
+    </section>

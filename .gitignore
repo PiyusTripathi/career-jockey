@@ -1,0 +1,12 @@
+.env
+.venv/
+__pycache__/
+*.py[cod]
+*.sqlite3*
+*.log
+.build/
+.deps/
+node_modules/
+staticfiles/
+.vscode/
+Thumbs.db

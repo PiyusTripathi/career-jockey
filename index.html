@@ -1,0 +1,158 @@
+<!DOCTYPE html>
+<html lang="en-IN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#ffffff">
+  <title>Career Jockey | College search and admission counselling</title>
+  <meta name="description" content="Search colleges by course and city, compare on-campus and online degrees, and request free admission counselling from Career Jockey in Dehradun.">
+  <link rel="icon" type="image/png" sizes="500x500" href="static/favicon.png">
+  <link rel="apple-touch-icon" href="static/favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="static/site.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..700&amp;family=Source+Serif+4:ital,opsz,wght@0,60,500..600;1,60,500&amp;display=swap" media="print" onload="this.media='all'">
+  <script src="static/icons.js" defer></script>
+  <script src="static/catalogue.js" defer></script>
+  <script src="static/directory.js" defer></script>
+  <script src="static/site.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#main">Skip to search</a>
+  <header id="header">
+    <div class="wrap nav">
+      <a class="wordmark" href="#main" aria-label="Career Jockey home"><img src="static/logo-for-site.png" alt="CareerJockey.in" width="1500" height="348"></a>
+      <nav aria-label="Main" id="menu">
+        <div class="dropdown">
+          <button class="drop" aria-controls="college-menu" aria-expanded="false">Colleges <i data-icon="ChevronDown"></i></button>
+          <div class="flyout" id="college-menu" hidden>
+            <button data-browse="">All colleges</button>
+            <button data-browse="Dehradun">Colleges in Dehradun</button>
+            <button data-browse="Jaipur">Colleges in Jaipur</button>
+            <button data-browse="Bengaluru">Colleges in Bengaluru</button>
+            <button data-browse="Mumbai">Colleges in Mumbai</button>
+          </div>
+        </div>
+        <div class="dropdown">
+          <button class="drop" aria-controls="course-menu" aria-expanded="false">Courses <i data-icon="ChevronDown"></i></button>
+          <div class="flyout" id="course-menu" hidden></div>
+        </div>
+        <button data-online>Online Degrees</button>
+        <button data-info="scholarships">Scholarships</button>
+        <button data-info="about">About Us</button>
+      </nav>
+      <button class="primary consult" data-request="Counselling"><i data-icon="Headset"></i> Free Counselling</button>
+      <button class="hamburger" aria-expanded="false" aria-controls="menu" aria-label="Menu"><i data-icon="Menu"></i></button>
+    </div>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="scene" aria-hidden="true">
+        <img src="static/campus-1440.webp" srcset="static/campus-720.webp 720w, static/campus-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 66vw" width="1440" height="960" fetchpriority="high" alt="">
+      </div>
+      <div class="wrap hero-inner">
+        <div class="intro">
+          <h1 id="hero-title">Find the right<br>college <em>for you.</em></h1>
+          <p>Compare courses, explore colleges and get free admission guidance from a counsellor.</p>
+          <form role="search" id="finder" autocomplete="off">
+            <div class="searchbox">
+              <i data-icon="Search"></i>
+              <input id="query" type="search" maxlength="100" aria-label="Search colleges, courses or cities" placeholder="College, course or city" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false">
+              <button class="primary" type="submit">Search</button>
+            </div>
+            <div role="listbox" aria-label="Search suggestions" id="suggestions" hidden></div>
+          </form>
+          <div class="popular"><span>Popular searches</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
+        </div>
+      </div>
+    </section>
+
+
+    <section class="wrap streams" id="streams" aria-labelledby="stream-title">
+      <div class="section-head">
+        <h2 id="stream-title">Explore by stream</h2>
+        <button class="plain-link" data-info="courses">View all courses <i data-icon="ChevronRight"></i></button>
+      </div>
+      <div class="subjects">
+        <button data-stream="Engineering"><i data-icon="DraftingCompass"></i>Engineering</button>
+        <button data-stream="Management"><i data-icon="BriefcaseBusiness"></i>Management</button>
+        <button data-stream="Medical"><i data-icon="Stethoscope"></i>Medical</button>
+        <button data-stream="Law"><i data-icon="Scale"></i>Law</button>
+        <button data-stream="Commerce"><i data-icon="ChartNoAxesCombined"></i>Commerce</button>
+        <button data-stream="Computer Applications"><i data-icon="Laptop"></i>Computer Applications</button>
+      </div>
+    </section>
+
+    <section class="wrap directory" id="colleges" aria-labelledby="directory-title">
+      <div class="section-head">
+        <h2 id="directory-title" tabindex="-1">Colleges &amp; universities</h2>
+        <div class="modes" role="group" aria-label="Study mode">
+          <button data-mode="" aria-pressed="true">All</button>
+          <button data-mode="Regular" aria-pressed="false">On campus</button>
+          <button data-mode="Online" aria-pressed="false">Online</button>
+        </div>
+      </div>
+      <div class="filters">
+        <label class="find-in"><i data-icon="Search"></i><input id="filter-query" type="search" maxlength="100" placeholder="College, course or city" aria-label="Filter results by college, course or city"></label>
+        <label class="select"><select id="stream" aria-label="Filter by stream"><option value="">All streams</option></select><i data-icon="ChevronDown"></i></label>
+        <label class="select"><select id="city" aria-label="Filter by city"><option value="">All cities</option></select><i data-icon="ChevronDown"></i></label>
+        <button id="reset">Reset</button>
+      </div>
+      <p role="status" id="count"></p>
+      <div id="results"></div>
+      <noscript>Enable JavaScript to search the directory and send a counselling request.</noscript>
+      <button class="outline" id="more" hidden>Show more colleges</button>
+    </section>
+
+    <section class="support" aria-labelledby="help-heading">
+      <div class="wrap support-inner">
+        <div><h2 id="help-heading">Need help choosing a college?</h2>
+        <p>Talk through your shortlist, fees and eligibility with a counsellor.</p></div>
+        <button class="primary" data-request="Counselling">Request a free call</button>
+      </div>
+    </section>
+  </main>
+  <footer class="wrap">
+    <a class="wordmark" href="#main"><img src="static/logo-for-site.png" width="1500" height="348" loading="lazy" alt="Career Jockey home"></a>
+    <address><a href="https://www.google.com/maps/search/?api=1&amp;query=13-B%20Dharampur%20Chowk%20Dehradun%20Uttarakhand" target="_blank" rel="noopener"><i data-icon="MapPin"></i>13-B Dharampur Chowk, Dehradun, Uttarakhand</a></address>
+    <div><button data-info="privacy">Privacy</button><button data-info="terms">Terms</button><button data-request="Enquiry">Contact us</button></div>
+  </footer>
+
+
+  <aside id="tray" aria-label="Selected colleges" hidden>
+    <div class="wrap"><div id="selections"></div><button class="primary" id="compare">Compare</button><button class="icon-button" id="clear-all" aria-label="Clear comparison"><i data-icon="X"></i></button></div>
+  </aside>
+  <p id="notice" role="status" hidden></p>
+  <dialog id="panel" aria-labelledby="panel-title">
+    <div class="sheet">
+      <button class="close icon-button" aria-label="Close" data-close><i data-icon="X"></i></button>
+      <h2 id="panel-title"></h2>
+      <div id="panel-body"></div>
+    </div>
+  </dialog>
+  <dialog id="contact" aria-labelledby="form-title">
+    <div class="sheet">
+      <button class="close icon-button" aria-label="Close" data-close><i data-icon="X"></i></button>
+      <h2 id="form-title">Free admission counselling</h2>
+      <p id="context"></p>
+      <form id="lead" method="post" action="/api/enquiries/">
+        <div class="fields">
+          <label>Full name<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
+          <label>Mobile number<span class="mobile"><span>+91</span><input type="tel" name="phone" autocomplete="tel-national" inputmode="tel" maxlength="22" required></span></label>
+          <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
+          <label>City<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80"></label>
+          <label class="full">Course of interest<span class="select"><select name="course" required></select><i data-icon="ChevronDown"></i></span></label>
+          <label class="full">Questions <span class="optional">(optional)</span><textarea name="message" maxlength="1200" rows="2"></textarea></label>
+        </div>
+        <label class="consent"><input name="consent" type="checkbox" required> I agree to be contacted by Career Jockey about my enquiry.</label>
+        <div id="challenge"></div>
+        <p id="form-error" role="alert"></p>
+        <button type="submit" class="primary">Request a call</button>
+      </form>
+      <div id="saved" hidden><p>Your request has been saved. Keep your reference number for follow-up.</p><button class="outline" data-close>Done</button></div>
+    </div>
+  </dialog>
+
+</body>
+</html>
