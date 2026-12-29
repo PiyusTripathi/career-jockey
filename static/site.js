@@ -316,6 +316,11 @@
       if(!response.ok)throw Error();
       const config=await response.json();
       if(current!==generation||!contact.open)return;
+      if(config.preview){
+        $('#context').textContent='Client preview only. Enquiries are not collected; please do not enter personal details.';
+        error.textContent='Live submissions will be enabled after production setup.';
+        return;
+      }
       if(!config.csrf)throw Error();
       ticket=config.csrf;
       if(config.siteKey){

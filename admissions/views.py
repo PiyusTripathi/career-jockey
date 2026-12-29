@@ -56,6 +56,10 @@ def notify(number):
 @never_cache
 @require_http_methods(["GET", "POST"])
 def enquiries(request):
+    if settings.ENVIRONMENT == "preview":
+        if request.method == "GET":
+            return JsonResponse({"preview": True})
+        return JsonResponse({"error": "Client preview only. Enquiries are not collected."}, status=503)
     if request.method == "GET":
         return JsonResponse({"csrf": get_token(request), "siteKey": settings.TURNSTILE_SITE_KEY})
     if request.content_type != "application/json":

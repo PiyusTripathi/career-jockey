@@ -7,9 +7,13 @@ from django.core.exceptions import ImproperlyConfigured
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 load_dotenv(BASE_DIR / ".env")
-ENVIRONMENT = os.getenv("DJANGO_ENV", "development")
-if ENVIRONMENT not in {"development", "production"}:
-    raise ImproperlyConfigured("Set DJANGO_ENV to development or production.")
+ON_VERCEL = os.getenv("VERCEL") == "1" or bool(os.getenv("VERCEL_URL"))
+ENVIRONMENT = os.getenv("DJANGO_ENV", "preview" if ON_VERCEL else "development")
+# Never expose the development server or its enquiry database on Vercel.
+if ON_VERCEL and ENVIRONMENT == "development":
+    ENVIRONMENT = "preview"
+if ENVIRONMENT not in {"development", "preview", "production"}:
+    raise ImproperlyConfigured("Set DJANGO_ENV to development, preview or production.")
 DEBUG = ENVIRONMENT == "development"
 
 # Some restricted Windows consoles deny Django's terminal colour probe.
@@ -30,7 +34,7 @@ def required(key):
     return value
 
 
-SECRET_KEY = (os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)) if DEBUG else required("SECRET_KEY")
+SECRET_KEY = (os.getenv("SECRET_KEY") or secrets.token_urlsafe(48)) if ENVIRONMENT != "production" else required("SECRET_KEY")
 ALLOWED_HOSTS = ["127.0.0.1", "localhost", "[::1]"]
 ROOT_URLCONF = "careerjockey.urls"
 WSGI_APPLICATION = "careerjockey.wsgi.application"
@@ -76,7 +80,17 @@ EMAIL_BACKEND = "django.core.mail.backends.locmem.EmailBackend"
 TEAM_EMAIL = "admissions@example.invalid"
 TURNSTILE_SITE_KEY = TURNSTILE_SECRET_KEY = ""
 
-if not DEBUG:
+if ENVIRONMENT == "preview":
+    ALLOWED_HOSTS += ["career-jockey.vercel.app"]
+    for variable in ("VERCEL_URL", "VERCEL_BRANCH_URL", "VERCEL_PROJECT_PRODUCTION_URL"):
+        host = os.getenv(variable, "").strip()
+        if host.endswith(".vercel.app") and all(c.isalnum() or c in ".-" for c in host):
+            ALLOWED_HOSTS.append(host)
+    CSRF_TRUSTED_ORIGINS = ["https://" + host for host in ALLOWED_HOSTS if host.endswith(".vercel.app")]
+    DATABASES["default"]["NAME"] = ":memory:"
+    SESSION_COOKIE_SECURE = CSRF_COOKIE_SECURE = True
+
+if ENVIRONMENT == "production":
     if len(SECRET_KEY) < 50:
         raise ImproperlyConfigured("Use a strong secret key of at least 50 characters.")
     ALLOWED_HOSTS = [h.strip() for h in required("ALLOWED_HOSTS").split(",") if h.strip()]
