@@ -8,10 +8,8 @@
   <meta name="description" content="Search colleges by course and city, compare on-campus and online degrees, and request free admission counselling from Career Jockey in Dehradun.">
   <link rel="icon" type="image/png" sizes="500x500" href="static/favicon.png">
   <link rel="apple-touch-icon" href="static/favicon.png">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="preload" href="static/inter-variable.woff2" as="font" crossorigin type="font/woff2">
   <link rel="stylesheet" href="static/site.css">
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..800&amp;display=swap" media="print" onload="this.media='all'">
   <script src="static/icons.js" defer></script>
   <script src="static/catalogue.js" defer></script>
   <script src="static/directory.js" defer></script>
@@ -33,12 +31,12 @@
           <button class="drop" aria-controls="course-menu" aria-expanded="false">Courses <i data-icon="ChevronDown"></i></button>
           <div class="flyout" id="course-menu" hidden></div>
         </div>
-        <button data-online>Online Degrees</button>
+        <button data-online>Online degrees</button>
         <button data-info="scholarships">Scholarships</button>
-        <button data-info="about">About Us</button>
-        <button class="saved-nav" data-saved><i data-icon="Bookmark"></i>Saved <span class="saved-total">0</span></button>
+        <button data-info="about">About us</button>
+        <button class="saved-nav" data-saved><i data-icon="Bookmark"></i>Saved <span class="saved-total" hidden>0</span></button>
       </nav>
-      <button class="primary consult" data-request="Counselling"><i data-icon="Headset"></i> Free Counselling</button>
+      <button class="find-nav" aria-label="Search colleges" aria-controls="finder"><i data-icon="Search"></i></button>
       <a id="quick-whatsapp" hidden target="_blank" rel="noopener noreferrer"
      aria-label="Chat with Career Jockey on WhatsApp" title="Chat on WhatsApp">
     <i data-icon="WhatsApp"></i>
@@ -49,59 +47,64 @@
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
-      <div class="wrap hero-inner">
-        <div class="intro">
-          <h1 id="hero-title">Find a college<br>that <em>fits you.<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 20Q113 -1 293 8Q186 4 34 21" fill="none" stroke="#ff7337" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></em></h1>
-          <p>Compare up to 3 colleges and save your favourites without signing up.</p>
-          <form role="search" id="finder" autocomplete="off">
-            <div class="searchbox">
+      <div class="hero-intro">
+        <h1 id="hero-title"><span>Find</span> <span>your</span> <span>college.</span></h1>
+        <p>Compare courses and save your shortlist.</p>
+        <div class="hero-actions">
+          <button class="primary" data-browse="">Explore colleges</button>
+          <button class="outline consult" data-request="Counselling">Free counselling</button>
+        </div>
+        <picture>
+          <img src="static/college-kit-black.webp" srcset="static/college-kit-black-small.webp 1086w, static/college-kit-black.webp 2172w"
+               sizes="(max-width: 740px) 100vw, min(93vw, clamp(720px, 96vh, 1060px))"
+               width="2172" height="724" alt="" fetchpriority="high">
+        </picture>
+      </div>
+      <div class="wrap finder-wrap">
+        <form role="search" id="finder" autocomplete="off" aria-label="Find a college">
+          <div class="searchbox">
+            <label class="lookup">
               <i data-icon="Search"></i>
               <input id="query" type="search" maxlength="100" aria-label="Search colleges, courses or cities" placeholder="College, course or city" enterkeyhint="search" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false">
-              <button class="primary" type="submit">Search <i data-icon="ArrowRight"></i></button>
-            </div>
-            <div role="listbox" aria-label="Search suggestions" id="suggestions" hidden></div>
-          </form>
-          <div class="popular"><span>Try</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
-        </div>
-        <div class="scene">
-          <div class="snapshot">
-            <img src="static/journey-1440.webp" srcset="static/journey-720.webp 720w, static/journey-1440.webp 1440w" sizes="(max-width: 740px) 90vw, (min-width: 1440px) 560px, 42vw" width="1440" height="960" fetchpriority="high" alt="">
-            <video class="students-loop" data-src="static/student-story.mp4" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+            </label>
+            <label class="search-choice">
+              <select id="finder-city" aria-label="Choose a city"><option value="">All cities</option></select>
+              <i data-icon="ChevronDown"></i>
+            </label>
+            <label class="search-choice">
+              <select id="finder-mode" aria-label="Choose study mode">
+                <option value="">Any mode</option>
+                <option value="Regular">On campus</option>
+                <option value="Online">Online</option>
+              </select>
+              <i data-icon="ChevronDown"></i>
+            </label>
+            <button class="primary" type="submit"><span id="search-label">Search colleges</span></button>
           </div>
-          <svg class="cap-sticker" aria-hidden="true" viewBox="0 0 124 112" stroke-linejoin="round" stroke-linecap="round">
-            <path d="M5 37 61 9l57 28-6 8v38l-9 8-11-7-2 9-32 12-34-14-4-37L6 47Z" fill="white" stroke="white" stroke-width="8"/>
-            <g stroke="#27185a" stroke-width="4"><path d="M26 46v34q34 31 67 0V46" fill="#815cff"/><path d="M6 38 60 11l56 27-55 27z" fill="#b8a6ff"/>
-            <path d="m61 38 43 5v26" fill="none"/><path d="M98 85q6-32 12 0z" fill="#ffb939"/><circle cx="104" cy="65" r="4" fill="#ffbc38"/></g>
-            <path d="M35 64v12l7 5" fill="none" stroke="#fff" stroke-width="4"/>
-          </svg>
-          <svg class="plane" aria-hidden="true" viewBox="0 0 180 112" stroke-linejoin="round" stroke-linecap="round" fill="none">
-            <path d="M5 92C31 57 43 104 66 79S43 55 56 82Q72 110 120 46" stroke="#6548cb" stroke-width="2.5" stroke-dasharray="6 7"/>
-            <g stroke-width="3.5" stroke="#35205e"><path d="M91 23 172 6l-35 67-15-29-26-10z" fill="#ff9659" stroke="#fff" stroke-width="12"/><path d="M91 26 172 6l-35 67-15-29z" fill="#ff9051"/><path d="m122 44-5 22 15-5M122 44l50-38" fill="#ffdfba"/></g>
-          </svg>
-          <svg class="spark" aria-hidden="true" viewBox="0 0 90 96"><path fill="#ffce49" stroke="#35205e" stroke-width="3" stroke-linejoin="round" d="M49 6Q51 44 84 44 50 47 45 87 44 52 10 47 43 42 49 6Z"/><path d="M16 5v19M6 15h19M74 70v14M67 77h14" stroke="#5c42bd" stroke-width="4" stroke-linecap="round"/></svg>
-          <button class="campus-link" data-browse=""><i data-icon="Landmark"></i>Explore colleges<i data-icon="ArrowUpRight"></i></button>
-        </div>
+          <div role="listbox" aria-label="Search suggestions" id="suggestions" hidden></div>
+        </form>
+        <div class="popular"><span>Popular searches</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
       </div>
     </section>
 
-    <section class="wrap streams" id="streams" aria-labelledby="stream-title">
-      <div class="section-head">
-        <h2 id="stream-title">Explore by stream</h2>
-        <button class="plain-link" data-info="courses">View all courses <i data-icon="ChevronRight"></i></button>
+    <section class="streams" id="streams" aria-labelledby="stream-title">
+      <div class="wrap section-head">
+        <h2 id="stream-title">Explore by stream.</h2>
+        <button class="plain-link" data-info="courses">All courses <i data-icon="ChevronRight"></i></button>
       </div>
-      <div class="subjects">
-        <button data-stream="Engineering"><i data-icon="DraftingCompass"></i>Engineering</button>
-        <button data-stream="Management"><i data-icon="BriefcaseBusiness"></i>Management</button>
-        <button data-stream="Medical"><i data-icon="Stethoscope"></i>Medical</button>
-        <button data-stream="Law"><i data-icon="Scale"></i>Law</button>
-        <button data-stream="Commerce"><i data-icon="ChartNoAxesCombined"></i>Commerce</button>
-        <button data-stream="Computer Applications"><i data-icon="Laptop"></i>Computer Applications</button>
+      <div class="wrap subjects">
+        <button data-stream="Engineering">Engineering</button>
+        <button data-stream="Management">Management</button>
+        <button data-stream="Medical">Medical</button>
+        <button data-stream="Law">Law</button>
+        <button data-stream="Commerce">Commerce</button>
+        <button data-stream="Computer Applications">Computer Applications</button>
       </div>
     </section>
 
     <section class="wrap directory" id="colleges" aria-labelledby="directory-title">
       <div class="section-head">
-        <h2 id="directory-title" tabindex="-1">Colleges &amp; universities</h2>
+        <h2 id="directory-title" tabindex="-1">Colleges and universities.</h2>
         <div class="modes" role="group" aria-label="Study mode">
           <button data-mode="" aria-pressed="true">All</button>
           <button data-mode="Regular" aria-pressed="false">On campus</button>
@@ -124,23 +127,29 @@
       <button class="outline" id="more" hidden>Show more colleges</button>
     </section>
 
+    <section class="support" aria-labelledby="help-heading">
+      <div class="wrap support-inner">
+        <div class="scene" aria-hidden="true">
+          <img src="static/journey-1440.webp" srcset="static/journey-720.webp 720w, static/journey-1440.webp 1440w" sizes="(max-width: 740px) 90vw, (min-width: 1400px) 522px, 40vw" width="1440" height="960" loading="lazy" alt="">
+          <video class="students-loop" poster="static/journey-720.webp" data-src="static/student-story.mp4" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+        </div>
+        <div class="support-copy">
+          <h2 id="help-heading">Need help choosing?</h2>
+          <p>Talk through your shortlist with a counsellor. Ask about fees, eligibility and where to apply. The call is free.</p>
+          <button class="primary" data-request="Counselling">Talk to a counsellor <i data-icon="ChevronRight"></i></button>
+        </div>
+      </div>
+    </section>
     <section class="wrap answers" aria-labelledby="questions-title">
       <div>
         <h2 id="questions-title">Before you apply</h2>
-        <button class="plain-link" data-info="about">Meet Career Jockey <i data-icon="ArrowUpRight"></i></button>
+        <button class="plain-link" data-info="about">Meet Career Jockey <i data-icon="ChevronRight"></i></button>
       </div>
       <div class="questions">
-        <details><summary>Where can I check fees and eligibility?</summary><p>Select the website on a college card and submit the Career Jockey enquiry form to continue. Check the current fee structure, entry requirements and deadlines for your course directly with the institution before you apply.</p></details>
+        <details><summary>Where can I check fees and eligibility?</summary><p>Open Details on a college card to see the course information. For the latest fees, eligibility and deadlines, select the college website and complete the short enquiry form.</p></details>
         <details><summary>Is counselling free?</summary><p>You can discuss your shortlist with a Career Jockey counsellor for free. Colleges set their own application and tuition fees.</p></details>
         <details><summary>Can I explore without sharing my number?</summary><p>Yes. Search, compare and save colleges without a phone number. Saved colleges stay in this browser when storage is available.</p></details>
         <details><summary>Does an enquiry secure a seat?</summary><p>No. An enquiry starts a conversation with a counsellor. You still need to apply to the institution, which makes the admission decision.</p></details>
-      </div>
-    </section>
-    <section class="support" aria-labelledby="help-heading">
-      <div class="wrap support-inner">
-        <div><h2 id="help-heading">Need help choosing a college?</h2>
-        <p>Talk through your shortlist, fees and eligibility with a counsellor.</p></div>
-        <button class="primary" data-request="Counselling">Talk to a counsellor</button>
       </div>
     </section>
   </main>
@@ -160,13 +169,13 @@
         <h3>Explore</h3>
         <button data-browse="">Colleges</button>
         <button data-info="courses">Courses</button>
-        <button data-online>Online Degrees</button>
+        <button data-online>Online degrees</button>
         <button data-info="scholarships">Scholarships</button>
       </div>
       <div class="foot-links">
         <h3>Career Jockey</h3>
-        <button data-info="about">About Us</button>
-        <button data-request="Enquiry">Contact Us</button>
+        <button data-info="about">About us</button>
+        <button data-request="Enquiry">Contact us</button>
         <button data-info="terms">Terms &amp; Conditions</button>
         <button data-info="privacy">Privacy Policy</button>
       </div>
@@ -179,7 +188,7 @@
       </div>
     </div>
     <div class="wrap foot-base">
-      <span>&copy; <span id="footer-year"></span> Career Jockey. All rights reserved.</span>
+      <span>&copy; <span id="footer-year"></span> Career Jockey</span>
       <span class="credit">Developer <a data-profile="portfolio">Piyush Tripathi <i data-icon="ArrowUpRight"></i></a></span>
     </div>
   </footer>

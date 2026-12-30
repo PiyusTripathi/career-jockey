@@ -50,9 +50,9 @@ Open http://127.0.0.1:8000/ for the student site and /admin/ for authorized staf
 
 - Edit templates/index.html and its included navigation, finder, directory, footer and dialog files. Regenerate the offline homepage with `python build_home.py`.
 - Use Colleges and Courses & brochures in the Django dashboard for live edits. The static preview and standalone review server still use static/catalogue.js. Changes there do not update an already migrated database.
-- CSS and script files live in static/. Source Serif 4 and DM Sans load from Google Fonts, with system fallbacks. The brand files and responsive WebP images load locally. Lucide attribution is in static/lucide-license.txt.
+- CSS and script files live in static/. Inter Variable, the brand files and responsive WebP images load locally. Font and icon licences are in static/inter-license.txt and static/lucide-license.txt.
 - Run `python -m unittest tests.test_local -v` and `node --test tests/directory.test.cjs` for the independent HTTP, form, search and file checks. These use a temporary database.
-- Optional layout regression test requires Playwright and Chromium. Install them with `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium`. Run `node tests/layout.cjs` for 12 viewport sizes with fallback fonts. CHROME_PATH can point to a local Chromium executable. Screenshots go to .build. Inspect again with web fonts and real devices before sign-off.
+- Optional layout regression test requires Playwright and Chromium. Install them with `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium`. Run `node tests/layout.cjs` for 12 viewport sizes with the bundled font and images. CHROME_PATH can point to a local Chromium executable. Screenshots go to .build. Inspect on real devices before sign-off.
 
 ## Production checklist
 

@@ -41,3 +41,21 @@ test('Controls, local assets, icons and anchor targets are connected', () => {
   assert.equal(read('static/logo-for-site.png'),read('logo-for-site.png'));
   assert.equal(read('static/favicon.png'),read('favicon.png'));
 });
+
+test('The student guide uses bundled fonts, illustrations and video in the file preview', () => {
+  const css = read('static/site.css');
+  for (const [,image] of css.matchAll(/url\("([^"]+)"\)/g)) {
+    assert.ok(fs.existsSync('static/'+image),image);
+  }
+  for (const [,sources] of html.matchAll(/(?:srcset|poster)="(static\/[^"]+)"/g)) {
+    for (const candidate of sources.split(',')) {
+      const [src] = candidate.trim().split(/\s+/);
+      assert.ok(fs.existsSync(src),src);
+    }
+  }
+  assert.ok(fs.existsSync('static/guide-figures.js'));
+  assert.match(html, /id="finder-city"/);
+  assert.match(html, /id="finder-mode"/);
+  assert.match(html, /id="search-label"/);
+  assert.doesNotMatch(html, /fonts\.googleapis\.com/);
+});

@@ -54,6 +54,24 @@
     }
     syncStory();
   }
+  // Load the interactive field-guide illustrations only when they are needed.
+  const sketches = new Map();
+  let illustrations;
+  function sketch(host, type){
+    if(!illustrations){
+      illustrations = new Promise(resolve=>{
+        const js = document.createElement('script');
+        js.src = 'static/guide-figures.js';
+        js.onload = ()=>resolve(window.CareerFigures);
+        js.onerror = ()=>resolve(null);
+        document.head.append(js);
+      });
+    }
+    illustrations.then(figures=>{
+      if(!host.isConnected || !figures || sketches.has(host)) return;
+      sketches.set(host, figures[type](host, {play:false, intensity:.55}));
+    });
+  }
   const catalogData = document.getElementById('school-data');
   const schools = catalogData ? JSON.parse(catalogData.textContent) : institutions;
 
@@ -67,7 +85,7 @@
       continue;
     }
     streams.push(name);
-    tile.append(el('small',count + (count === 1 ? ' college' : ' colleges')),icon('ArrowUpRight'));
+    tile.append(el('small',count + (count === 1 ? ' college' : ' colleges')));
   }
   if (!streams.length) $('#streams').hidden = true;
   const courseNames = [...new Set(all.map(p => p.title))];
@@ -75,6 +93,7 @@
   const byId = id => all.find(p => p.id === id);
   const modeName = p => p.mode === 'Regular' ? 'On campus' : 'Online';
   const query = $('#query'), filter = $('#filter-query'), stream = $('#stream'), city = $('#city');
+  const finderCity = $('#finder-city'), finderMode = $('#finder-mode');
   const results = $('#results'), more = $('#more'), options = $('#suggestions');
   const panel = $('#panel'), body = $('#panel-body'), contact = $('#contact'), lead = $('#lead');
   const selected = new Map();
@@ -86,7 +105,10 @@
     if(Array.isArray(ids)) schools.forEach(s=>{if(ids.includes(s.id)) bookmarks.add(s.id);});
   } catch { /* Saving still works in memory when storage is unavailable. */ }
   function syncSaved(){
-    $$('.saved-total').forEach(n=>n.textContent=bookmarks.size);
+    $$('.saved-total').forEach(n=>{
+      n.textContent = bookmarks.size;
+      n.hidden = bookmarks.size === 0;
+    });
     $('.saved-filter').setAttribute('aria-pressed',String(onlySaved));
   }
   function bookmarkButton(school){
@@ -131,6 +153,11 @@
     toggle.setAttribute('aria-expanded','false');
     $('i',toggle).replaceChildren(icon('Menu'));
   }
+  $('.find-nav').onclick = () => {
+    closeNav();
+    query.focus({preventScroll:true});
+    $('#finder').scrollIntoView({block:'center',behavior:motion.matches?'instant':'smooth'});
+  };
   toggle.onclick = () => {
     if (menu.classList.contains('open')) return closeNav();
     menu.classList.add('open');
@@ -163,7 +190,24 @@
     if(!e.target.closest('#finder')) hideSuggestions();
   });
   streams.forEach(s => stream.add(new Option(s,s)));
-  cities.forEach(c => city.add(new Option(c,c)));
+  cities.forEach(c => {
+    city.add(new Option(c,c));
+    finderCity.add(new Option(c,c));
+  });
+  for (const field of [finderCity, finderMode]) field.onfocus = hideSuggestions;
+  // Reflect the exact filters that will be used on submit.
+  function updateSearchLabel(){
+    const phrase = query.value.trim();
+    const cityFilter = finderCity.value, delivery = finderMode.value;
+    const isCity = cities.includes(phrase);
+    const total = phrase || cityFilter || delivery ? Directory.search(schools, all, {
+      phrase: isCity ? '' : phrase,
+      city: isCity ? phrase : cityFilter, mode: delivery
+    }).length : 0;
+    $('#search-label').textContent = total ? 'Show '+total+(total===1?' college':' colleges') : 'Search colleges';
+  }
+  for(const field of [finderCity, finderMode]) field.addEventListener('change', updateSearchLabel);
+  query.addEventListener('input',updateSearchLabel);
   const hasResults = phrase => Directory.search(schools, all, {phrase}).length > 0;
   const popular = ['B.Tech','MBA','MBBS','BCA','MCA','BBA','B.Com','LL.B.'].filter(hasResults);
   for(const quick of $$('.popular button')) quick.hidden=!hasResults(quick.dataset.browse);
@@ -182,9 +226,21 @@
     if(panel.open) panel.close();
     refresh();
     $('#directory-title').focus({preventScroll:true});
-    $('#colleges').scrollIntoView({block:'start'});
+    $('#colleges').scrollIntoView({block:'start',behavior:motion.matches?'instant':'smooth'});
   }
   let active = -1, suggestions = [];
+  function positionSuggestions() {
+    if (options.hidden) return;
+    const box = $('#finder').getBoundingClientRect();
+    const viewport = window.visualViewport;
+    const top = viewport?.offsetTop || 0;
+    const above = box.top - Math.max(top, $('#header').getBoundingClientRect().bottom) - 16;
+    const below = top + (viewport?.height || innerHeight) - box.top - 72;
+    const up = below < Math.min(260, options.scrollHeight + 2) && above > below;
+    options.classList.toggle('above', up);
+    options.style.maxHeight = Math.max(64, Math.min(260, up ? above : below)) + 'px';
+  }
+  (window.visualViewport || window).addEventListener('resize', positionSuggestions);
   function hideSuggestions() {
     active=-1;
     options.hidden=true;
@@ -197,7 +253,7 @@
     if(!q)return;
     const names = [...new Set([...cities,...popular,...courseNames,...schools.map(s=>s.name)])];
     suggestions=names.filter(name=>matches(name,q)).slice(0,5);
-    const matchesQuery = suggestions.length ? 0 : Directory.search(schools,all,{phrase:q}).length;
+    const matchesQuery = suggestions.length ? 0 : Directory.search(schools,all,{phrase:q,city:finderCity.value,mode:finderMode.value}).length;
     if(matchesQuery) suggestions=[q];
     if(!suggestions.length) return;
     options.replaceChildren();
@@ -213,6 +269,8 @@
       options.append(row);
     });
     options.hidden=false;
+    options.scrollTop=0;
+    positionSuggestions();
     query.setAttribute('aria-expanded','true');
   });
   query.addEventListener('keydown',e=>{
@@ -226,14 +284,14 @@
     row.scrollIntoView({block:'nearest'});
   });
   function chooseSuggestion(value) {
-    if (cities.includes(value)) browse('', '', '', false, value);
-    else browse(value);
+    const isCity = cities.includes(value);
+    browse(isCity ? '' : value, '', finderMode.value, false, isCity ? value : finderCity.value);
   }
   $('#finder').onsubmit=e=>{
     e.preventDefault();
     chooseSuggestion(active>=0&&!options.hidden?suggestions[active]:query.value.trim());
   };
-  $$('[data-browse]').forEach(b=>b.onclick=()=>browse(b.dataset.browse));
+  $$('[data-browse]').forEach(b=>b.onclick=()=>b.dataset.browse ? chooseSuggestion(b.dataset.browse) : browse());
   $$('[data-online]').forEach(b=>b.onclick=()=>browse('','','Online'));
   $$('[data-stream]').forEach(b=>b.onclick=()=>browse('',b.dataset.stream));
   $$('[data-mode]').forEach(b=>b.onclick=()=>{mode=b.dataset.mode;refresh();});
@@ -242,7 +300,13 @@
   filter.oninput=()=>{query.value=filter.value;refresh();};
   stream.onchange=city.onchange=()=>refresh();
   more.onclick=()=>{const current=limit;limit+=4;draw();$$('.school h3 button')[current]?.focus({preventScroll:true});};
-  function refresh(){limit=4;draw();}
+  function refresh(){
+    finderCity.value = city.value;
+    finderMode.value = mode;
+    updateSearchLabel();
+    limit=4;
+    draw();
+  }
   function campusPhoto(school){
     const frame=el('div',null,'campus-photo');
     frame.append(icon('Landmark'));
@@ -279,6 +343,9 @@
   }
   const courseChoices = new Map();
   function draw(){
+    for(const [host, figure] of sketches){
+      figure.destroy(); sketches.delete(host);
+    }
     showApplied();
     const q=filter.value.trim();
     syncSaved();
@@ -300,7 +367,7 @@
       if(programmes.length>1){
         const label=el('label',null,'select'), select=el('select');
         select.setAttribute('aria-label','Choose course at '+school.name);
-        for(const p of programmes) select.add(new Option(p.title+(programmes.some(c=>c!==p&&p.title===c.title)?' · '+modeName(p):''),p.id));
+        for(const p of programmes) select.add(new Option(p.title+(programmes.some(c=>c!==p&&p.title===c.title)?' / '+modeName(p):''),p.id));
         select.value=focus.id;
         select.onchange=()=>{
           const next=byId(select.value);
@@ -353,8 +420,14 @@
     more.hidden=rows.length<=limit;
     if(!rows.length) {
       const blank=el('div',null,'empty');
+      if(!motion.matches){
+        const art=el('div',null,'search-art');
+        art.setAttribute('aria-hidden','true');
+        blank.append(art);
+        sketch(art, onlySaved ? 'stack' : 'loupe');
+      }
       if(onlySaved && !bookmarks.size){
-        blank.append(icon('Bookmark'),el('h3','No saved colleges yet'),el('p','Tap the bookmark on a college photo to save it here.'),button('Explore colleges',()=>browse(),'outline'));
+        blank.append(el('h3','No saved colleges yet'),el('p','Tap the bookmark on a college photo to save it here.'),button('Explore colleges',()=>browse(),'outline'));
       }else blank.append(el('h3','No colleges match these filters'),el('p','Try a broader search or ask a counsellor about the programme you want.'),button('Clear filters',()=>browse(),'outline'),button('Ask a counsellor',()=>request('Counselling'),'primary'));
       results.append(blank);
     }
@@ -379,10 +452,10 @@
   function details(school,programmes){
     show(school.name);
     body.append(campusPhoto(school));
-    body.append(el('p',school.city+' · Fees and entry requirements are available from the institution.'));
+    body.append(el('p',school.city),el('p','Check the latest fees and entry requirements with the institution.'));
     for(const p of programmes) {
       const row=el('div',null,'course-row');
-      row.append(el('h3',p.title),el('p',[p.stream,modeName(p),p.duration].filter(Boolean).join(' · ')),el('p',p.about),source(p),button('Enquire now',()=>request('Enquiry',p)));
+      row.append(el('h3',p.title),el('p',[p.stream,modeName(p),p.duration].filter(Boolean).join(' / ')),el('p',p.about),source(p),button('Enquire now',()=>request('Enquiry',p)));
       const actions=$('button.source',row);
       actions.nextElementSibling.classList.add('outline');
       if(p.fees)actions.before(el('p','Fees: '+p.fees));
@@ -417,7 +490,7 @@
         if(group.length===1)return p.title;
         const label=el('label',null,'select'), select=el('select');
         select.setAttribute('aria-label','Course at '+p.school.name);
-        for(const c of group)select.add(new Option(c.title+(group.some(g=>g!==c&&g.title===c.title)?' · '+modeName(c):''),c.id));
+        for(const c of group)select.add(new Option(c.title+(group.some(g=>g!==c&&g.title===c.title)?' / '+modeName(c):''),c.id));
         select.value=p.id;
         select.onchange=()=>{
           const x=scroll.scrollLeft, y=panel.scrollTop, idx=picks.indexOf(p);
@@ -699,7 +772,7 @@
       }
       lead.reset();lead.hidden=true;direct.hidden=true;$('#saved').hidden=false;
       $('#form-title').textContent='Enquiry received';
-      $('#context').textContent='Reference '+result.reference+(result.appointment?' · Booked for '+result.appointment:'');
+      $('#context').textContent='Reference '+result.reference+(result.appointment?' / Booked for '+result.appointment:'');
       $('#saved p').textContent=result.brochure?'Download your brochure within 15 minutes.':
         result.appointment?'Your appointment is confirmed. Keep your reference number.':'Your request has been saved. Keep your reference number for follow-up.';
       if(result.brochure){
