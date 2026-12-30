@@ -28,7 +28,11 @@
         <label class="select"><select id="city" aria-label="Filter by city"><option value="">All cities</option></select><i data-icon="ChevronDown"></i></label>
         <button id="reset">Reset</button>
       </div>
-      <p role="status" id="count"></p>
+      <div id="applied" role="group" aria-label="Active filters" hidden></div>
+      <div class="results-tools">
+        <p role="status" id="count"></p>
+        <button class="saved-filter" data-saved aria-pressed="false"><i data-icon="Bookmark"></i>Saved <span class="saved-total">0</span></button>
+      </div>
       <div id="results"></div>
       <noscript>Enable JavaScript to search the directory and send a counselling request.</noscript>
       <button class="outline" id="more" hidden>Show more colleges</button>

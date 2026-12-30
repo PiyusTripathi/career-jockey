@@ -1,0 +1,13 @@
+{% extends "admin/workspace.html" %}
+{% block content %}
+<a class="back" href="{{ leads }}">&larr; Back to leads</a>
+<div class="heading"><h1>{{ title }}</h1></div>
+<div class="panel editor narrow">
+<p><a href="?template=1">Download Excel template</a></p>
+<p>One student per row. Use a published course title or Other / undecided. College and source are optional. Only enter Yes for consent when you have permission to contact that student.</p>
+<p>Existing numbers and duplicates are skipped. Any invalid row stops the entire import. Maximum 2,000 rows, 2 MB, one worksheet, no formulas.</p>
+<form method="post" enctype="multipart/form-data">{% csrf_token %}
+<input type="file" name="sheet" accept=".xlsx" required>
+<button class="btn primary" type="submit">Import leads</button>
+</form></div>
+{% endblock %}

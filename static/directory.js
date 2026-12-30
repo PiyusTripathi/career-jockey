@@ -12,11 +12,16 @@ const Directory = (() => {
   }
 
   function search(institutions, all, {phrase = '', stream = '', city = '', mode = ''}) {
+    const grouped = new Map();
+    for (const p of all) {
+      if (!grouped.has(p.school)) grouped.set(p.school, []);
+      grouped.get(p.school).push(p);
+    }
     const rows = [];
     for (const school of institutions) {
       if (city && school.city !== city) continue;
-      const programmes = all.filter(p => {
-        if (p.school !== school || (mode && p.mode !== mode) || (stream && p.stream !== stream)) return false;
+      const programmes = (grouped.get(school) || []).filter(p => {
+        if ((mode && p.mode !== mode) || (stream && p.stream !== stream)) return false;
         const fields = [school.name, school.city, school.keywords, p.title, p.stream, p.keywords, p.mode];
         if (p.mode === 'Regular') fields.push('on campus');
         return matches(fields.join(' '), phrase);

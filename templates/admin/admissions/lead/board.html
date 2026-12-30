@@ -1,0 +1,100 @@
+{% extends "admin/workspace.html" %}
+{% load crm admin_urls %}
+{% block page_title %}Student leads{% endblock %}
+{% block crumb %}Student leads{% endblock %}
+{% block content %}
+{% lead_board cl as d %}
+<div class="heading">
+  <div><h1>Student leads</h1><p>{% if user.is_superuser %}Manage enquiries, assignments and follow-ups.{% else %}Track your assigned students and upcoming calls.{% endif %}</p></div>
+  {% if user.is_superuser %}
+  <div class="actions">
+    <a class="btn" href="{% url 'admin:crm_import' %}">{% icon 'upload' %}Import Excel</a>
+    <a class="btn primary" id="export" href="{{ export_url }}{{ cl.get_query_string }}" download title="Export filtered leads across all pages">{% icon 'download' %}Export Excel <span>{{ cl.result_count }}</span></a>
+    <button class="btn primary" type="submit" id="top-selection" form="selection" hidden>{% icon 'download' %}Export selected <span>0</span></button>
+  </div>
+  {% endif %}
+</div>
+<div class="metrics">
+  <a href="{{ leads }}" class="metric violet"><span>{% icon 'users' %}</span><div>All leads<b>{{ d.total }}</b></div>{% icon 'right' %}</a>
+  <a href="{{ leads }}?status__exact=New" class="metric blue"><span>{% icon 'plus' %}</span><div>New leads<b>{{ d.new }}</b></div>{% icon 'right' %}</a>
+  <a href="{{ leads }}?follow=due" class="metric amber"><span>{% icon 'clock' %}</span><div>Follow-ups due<b>{{ d.due }}</b></div>{% icon 'right' %}</a>
+  <a href="{{ leads }}?status__exact=Admitted" class="metric green"><span>{% icon 'cap' %}</span><div>Admitted<b>{{ d.admitted }}</b></div>{% icon 'right' %}</a>
+</div>
+<section class="panel board" aria-label="Student directory">
+  <div class="tools">
+    <form class="search" method="get" role="search">
+      {% for key,value in d.search_params %}<input type="hidden" name="{{ key }}" value="{{ value }}">{% endfor %}
+      <input aria-label="Search leads" type="search" name="q" value="{{ cl.query }}" placeholder="Search name, phone, course or city">
+      <button type="submit" aria-label="Search" title="Search">{% icon 'search' %}</button>
+    </form>
+    <div class="filters">
+      {% for f in d.filters %}
+      <details class="pop filter {% if f.active %}applied{% endif %}">
+        <summary title="{{ f.label }}">{% icon f.icon %}<span>{{ f.active|default:f.label }}</span>{% icon 'down' %}</summary>
+        <div class="options">
+          <strong>{{ f.label }}</strong>
+          {% for choice in f.options %}<a href="{{ choice.query_string }}" {% if choice.selected %}aria-current="true"{% endif %}>{{ choice.display }}{% if choice.selected %}{% icon 'check' %}{% endif %}</a>{% endfor %}
+        </div>
+      </details>
+      {% endfor %}
+    </div>
+  </div>
+  <div class="subtools">
+    <b>{{ cl.result_count }} lead{{ cl.result_count|pluralize }}</b>
+    {% if d.filtered %}<a class="reset" href="{{ leads }}">{% icon 'x' %}Clear filters</a>{% endif %}
+    <details class="pop sort">
+      <summary>{% icon 'sort' %}{{ d.current }}{% icon 'down' %}</summary>
+      <div class="options">{% for s in d.sorts %}<a href="{{ s.url }}" {% if s.label == d.current %}aria-current="true"{% endif %}>{{ s.label }}</a>{% endfor %}</div>
+    </details>
+  </div>
+  {% if cl.result_count %}
+    {% if user.is_superuser %}
+    <form id="selection" action="{{ export_url }}{{ cl.get_query_string }}" method="post" hidden>{% csrf_token %}
+      <b aria-live="polite"><span id="selected-count">0</span> selected</b>
+      <button type="button" id="deselect">Clear</button>
+      <button type="submit" class="btn primary">{% icon 'download' %}Export selected</button>
+    </form>
+    {% endif %}
+    <table>
+      <thead><tr>
+        {% if user.is_superuser %}<th class="tick"><input id="all" type="checkbox" aria-label="Select this page"></th>{% endif %}
+        <th>Student</th><th>Interest</th><th>Source</th><th>Status</th>{% if user.is_superuser %}<th>Counsellor</th>{% endif %}<th>Follow-up <small>IST</small></th><th>Actions</th>
+      </tr></thead>
+      <tbody>
+        {% for lead in cl.result_list %}
+        {% url 'admin:admissions_lead_change' lead.pk as profile %}
+        <tr>
+          {% if user.is_superuser %}<td class="tick"><input type="checkbox" form="selection" name="lead" value="{{ lead.pk }}" aria-label="Select {{ lead.last_name|default:lead.phone }}"></td>{% endif %}
+          <td class="student">
+            <a class="person" href="{% add_preserved_filters profile %}">
+              <span class="avatar">{{ lead.last_name|initials }}</span>
+              <span><b>{{ lead.last_name|default:"View student" }}</b><small>+91 {{ lead.phone|slice:":5" }} {{ lead.phone|slice:"5:" }}</small></span>
+            </a>
+          </td>
+          <td data-label="Interest"><b>{{ lead.last_course|default:"Undecided" }}</b><small>{{ lead.last_city|default:"" }}</small></td>
+          <td data-label="Source" class="source">{{ lead.last_source|default:"Unknown" }}</td>
+          <td class="stage"><span class="badge {{ lead.status|slugify }}">{{ lead.status }}</span></td>
+          {% if user.is_superuser %}<td data-label="Counsellor">{% if lead.assigned_to %}{{ lead.assigned_to.get_full_name|default:lead.assigned_to.username }}{% else %}<a class="assign" href="{% add_preserved_filters profile %}#id_assigned_to">{% icon 'plus' %}Assign</a>{% endif %}</td>{% endif %}
+          <td data-label="Follow-up (IST)">{% if lead.follow_up %}<time {% if lead.follow_up <= d.now %}class="overdue"{% endif %} datetime="{{ lead.follow_up|date:'c' }}">{{ lead.follow_up|date:"j M Y" }}<small>{{ lead.follow_up|date:"g:i A" }}{% if lead.follow_up <= d.now %} &middot; Due{% endif %}</small></time>{% else %}<a class="muted" href="{% add_preserved_filters profile %}#id_follow_up_0" title="Set follow-up">Set follow-up</a>{% endif %}</td>
+          <td class="links"><div>
+            <a class="square" title="Call {{ lead.last_name }}" aria-label="Call {{ lead.last_name }}" href="tel:+91{{ lead.phone }}">{% icon 'phone' %}</a>
+            <a class="square whatsapp" target="_blank" rel="noopener noreferrer" title="WhatsApp {{ lead.last_name }}" aria-label="WhatsApp {{ lead.last_name }}" href="https://wa.me/91{{ lead.phone }}">{% icon 'whatsapp' %}</a>
+            <a class="square" href="{% add_preserved_filters profile %}" title="View and edit" aria-label="View and edit {{ lead.last_name }}">{% icon 'right' %}</a>
+          </div></td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+    <footer class="pager">
+      <span>{{ d.first }}–{{ d.last }} of {{ cl.result_count }} lead{{ cl.result_count|pluralize }}</span>
+      {% if cl.multi_page %}<nav aria-label="Lead pages">{% for number,link in d.pages %}{% if link %}<a class="square" href="{{ link }}" {% if number == cl.page_num %}aria-current="page"{% endif %}>{{ number }}</a>{% else %}{{ number }}{% endif %}{% endfor %}</nav>{% endif %}
+    </footer>
+  {% else %}
+    <div class="empty">{% icon 'search' %}
+    {% if d.filtered %}<h2>No leads matched</h2><a class="btn" href="{{ leads }}">Clear search and filters</a>
+    {% else %}<h2>No leads yet</h2><p>{% if user.is_superuser %}Import an Excel file or receive your first student enquiry.{% else %}Students will appear here when assigned to you.{% endif %}</p>{% endif %}
+    </div>
+  {% endif %}
+</section>
+{% if user.is_superuser %}<p class="hint">{% icon 'download' %}Export Excel downloads all matching leads across pages. Tick rows to export a selection.</p>{% endif %}
+{% endblock %}

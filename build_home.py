@@ -11,6 +11,7 @@ def render():
         return (TEMPLATES / match[1]).read_text(encoding="utf8")
 
     page = (TEMPLATES / "index.html").read_text(encoding="utf8")
+    page = re.sub(r'{% if live_catalogue %}.*?{% else %}(.*?){% endif %}', r'\1', page)
     return re.sub(r'{% include "([a-z]+\.html)" %}', section, page)
 
 

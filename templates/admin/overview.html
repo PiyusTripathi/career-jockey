@@ -1,0 +1,29 @@
+{% extends "admin/workspace.html" %}
+{% load crm %}
+{% block page_title %}Overview{% endblock %}
+{% block crumb %}Overview{% endblock %}
+{% block content %}
+{% overview request.user as d %}
+<div class="heading"><div><h1>{% if user.is_superuser %}Admissions overview{% else %}My students{% endif %}</h1>
+<p>{{ d.now|date:"l, j F Y" }} &middot; IST</p></div>
+<div class="actions">{% if user.is_superuser %}<a class="btn" href="{{ export_url }}" download>{% icon 'download' %}Export Excel</a>{% endif %}<a class="btn primary" href="{{ leads }}">Student leads {% icon 'right' %}</a></div></div>
+<div class="metrics">
+<a href="{{ leads }}" class="metric violet"><span>{% icon 'users' %}</span><div>All leads<b>{{ d.total }}</b></div>{% icon 'right' %}</a>
+<a href="{{ enquiries }}" class="metric blue"><span>{% icon 'inbox' %}</span><div>Today's enquiries<b>{{ d.today }}</b></div>{% icon 'right' %}</a>
+<a href="{{ slots }}" class="metric amber"><span>{% icon 'calendar' %}</span><div>Bookings<b>{{ d.bookings }}</b></div>{% icon 'right' %}</a>
+<a href="{{ leads }}?status__exact=Admitted" class="metric green"><span>{% icon 'cap' %}</span><div>Admitted<b>{{ d.admitted }}</b></div>{% icon 'right' %}</a>
+</div>
+<div class="columns">
+
+<section class="panel box"><h2>Enquiries by source</h2>
+{% for label,n,p in d.bars %}<div class="cj-bar">{{ label }}<progress max="100" value="{{ p }}" aria-label="{{ label }}"></progress><b>{{ n }}</b></div>{% endfor %}
+</section>
+<section class="panel box"><h2><a href="{{ leads }}?follow=due">Follow-ups &middot; {{ d.due }} due</a></h2>
+{% for i in d.queue %}<a class="cj-line" href="{% url 'admin:admissions_lead_change' i.pk %}">{{ i.student|default:i.phone }}<span {% if i.follow_up <= d.now %}class="urgent"{% endif %}>{{ i.follow_up|date:"j M, H:i" }}</span></a>{% empty %}<p>Set a follow-up date on a lead to see it here.</p>{% endfor %}</section>
+<section class="panel box"><h2>Latest enquiries</h2>
+{% for i in d.recent %}<a class="cj-line" href="{% url 'admin:admissions_lead_change' i.lead_id %}"><div>{{ i.name }}<small>{{ i.course }}</small></div><span>{{ i.lead.status }}</span></a>{% empty %}<p>No enquiries yet.</p>{% endfor %}</section>
+<section class="panel box"><h2>Upcoming appointments</h2>
+{% for i in d.upcoming %}<a class="cj-line" href="{% url 'admin:admissions_slot_change' i.pk %}"><div>{{ i.enquiry.name }}<small>{{ i.counsellor }}</small></div><span>{{ i.starts|date:"j M, H:i" }}</span></a>{% empty %}<p>No upcoming appointments.</p>{% endfor %}
+{% if user.is_superuser %}<a href="{% url 'admin:admissions_slot_add' %}">+ Open a slot</a>{% endif %}</section>
+</div>
+{% endblock %}

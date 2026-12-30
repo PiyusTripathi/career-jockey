@@ -1,24 +1,35 @@
     <section class="hero" aria-labelledby="hero-title">
-      <div class="scene">
-        <img src="static/journey-1440.webp" srcset="static/journey-720.webp 720w, static/journey-1440.webp 1440w" sizes="(max-width: 740px) 100vw, 48vw" width="1440" height="960" fetchpriority="high" alt="">
-        <video class="students-loop" data-src="static/student-story.mp4" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
-        <div class="orbit" aria-hidden="true"><i data-icon="GraduationCap"></i></div>
-        <button class="campus-link" data-browse=""><i data-icon="Landmark"></i>Explore colleges<i data-icon="ArrowUpRight"></i></button>
-      </div>
       <div class="wrap hero-inner">
         <div class="intro">
-          <h1 id="hero-title">Find your<br><em>dream college.</em></h1>
-          <p>Explore colleges, compare courses and get free guidance from an admission counsellor.</p>
+          <h1 id="hero-title">Find a college<br>that <em>fits you.<svg aria-hidden="true" viewBox="0 0 300 24" preserveAspectRatio="none"><path d="M4 20Q113 -1 293 8Q186 4 34 21" fill="none" stroke="#ff7337" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg></em></h1>
+          <p>Compare up to 3 colleges and save your favourites without signing up.</p>
           <form role="search" id="finder" autocomplete="off">
             <div class="searchbox">
               <i data-icon="Search"></i>
-              <input id="query" type="search" maxlength="100" aria-label="Search colleges, courses or cities" placeholder="College, course or city" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false">
+              <input id="query" type="search" maxlength="100" aria-label="Search colleges, courses or cities" placeholder="College, course or city" enterkeyhint="search" role="combobox" aria-controls="suggestions" aria-autocomplete="list" aria-expanded="false">
               <button class="primary" type="submit">Search <i data-icon="ArrowRight"></i></button>
             </div>
             <div role="listbox" aria-label="Search suggestions" id="suggestions" hidden></div>
           </form>
-          <div class="popular"><span>Popular</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
+          <div class="popular"><span>Try</span><button data-browse="B.Tech">B.Tech</button><button data-browse="MBA">MBA</button><button data-browse="MBBS">MBBS</button><button data-browse="BCA">BCA</button></div>
+        </div>
+        <div class="scene">
+          <div class="snapshot">
+            <img src="static/journey-1440.webp" srcset="static/journey-720.webp 720w, static/journey-1440.webp 1440w" sizes="(max-width: 740px) 90vw, (min-width: 1440px) 560px, 42vw" width="1440" height="960" fetchpriority="high" alt="">
+            <video class="students-loop" data-src="static/student-story.mp4" muted loop playsinline preload="none" aria-hidden="true" hidden></video>
+          </div>
+          <svg class="cap-sticker" aria-hidden="true" viewBox="0 0 124 112" stroke-linejoin="round" stroke-linecap="round">
+            <path d="M5 37 61 9l57 28-6 8v38l-9 8-11-7-2 9-32 12-34-14-4-37L6 47Z" fill="white" stroke="white" stroke-width="8"/>
+            <g stroke="#27185a" stroke-width="4"><path d="M26 46v34q34 31 67 0V46" fill="#815cff"/><path d="M6 38 60 11l56 27-55 27z" fill="#b8a6ff"/>
+            <path d="m61 38 43 5v26" fill="none"/><path d="M98 85q6-32 12 0z" fill="#ffb939"/><circle cx="104" cy="65" r="4" fill="#ffbc38"/></g>
+            <path d="M35 64v12l7 5" fill="none" stroke="#fff" stroke-width="4"/>
+          </svg>
+          <svg class="plane" aria-hidden="true" viewBox="0 0 180 112" stroke-linejoin="round" stroke-linecap="round" fill="none">
+            <path d="M5 92C31 57 43 104 66 79S43 55 56 82Q72 110 120 46" stroke="#6548cb" stroke-width="2.5" stroke-dasharray="6 7"/>
+            <g stroke-width="3.5" stroke="#35205e"><path d="M91 23 172 6l-35 67-15-29-26-10z" fill="#ff9659" stroke="#fff" stroke-width="12"/><path d="M91 26 172 6l-35 67-15-29z" fill="#ff9051"/><path d="m122 44-5 22 15-5M122 44l50-38" fill="#ffdfba"/></g>
+          </svg>
+          <svg class="spark" aria-hidden="true" viewBox="0 0 90 96"><path fill="#ffce49" stroke="#35205e" stroke-width="3" stroke-linejoin="round" d="M49 6Q51 44 84 44 50 47 45 87 44 52 10 47 43 42 49 6Z"/><path d="M16 5v19M6 15h19M74 70v14M67 77h14" stroke="#5c42bd" stroke-width="4" stroke-linecap="round"/></svg>
+          <button class="campus-link" data-browse=""><i data-icon="Landmark"></i>Explore colleges<i data-icon="ArrowUpRight"></i></button>
         </div>
       </div>
     </section>
-

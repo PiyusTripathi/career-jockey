@@ -1,0 +1,57 @@
+{% extends "admin/workspace.html" %}
+{% load crm admin_urls %}
+{% block page_title %}Student profile{% endblock %}
+{% block crumb %}<a href="{% add_preserved_filters leads %}">Student leads</a>{% endblock %}
+{% block content %}
+{% lead_history original as history %}
+{% with form=adminform.form student=original %}
+<a class="back" href="{% add_preserved_filters leads %}">{% icon 'left' %}Back to leads</a>
+<div class="heading">
+  <div class="identity"><span class="avatar">{{ student.last_name|initials }}</span>
+    <div><h1>{{ student.last_name|default:"Student profile" }}</h1><p>Added {{ student.created_at|date:"j M Y" }} &middot; {{ student.last_city }} &middot; {{ student.last_source }}</p></div>
+  </div>
+  <div class="actions">
+    <a class="btn" href="tel:+91{{ student.phone }}">{% icon 'phone' %}+91 {{ student.phone }}</a>
+    <a class="btn whatsapp" target="_blank" rel="noopener noreferrer" href="https://wa.me/91{{ student.phone }}">{% icon 'whatsapp' %}WhatsApp</a>
+  </div>
+</div>
+<div class="columns">
+  <div class="stack">
+    <form class="panel editor" method="post" {% if form_url %}action="{{ form_url }}"{% endif %}>
+      {% csrf_token %}
+      <h2>{% icon 'note' %}Update lead</h2>
+      {% if form.errors %}<div class="message error">Check the fields below before saving. {{ form.non_field_errors }}</div>{% endif %}
+      <div class="fields">
+        <div><label for="id_status">Status</label>{{ form.status }}{{ form.status.errors }}</div>
+        {% if form.assigned_to %}<div><label for="id_assigned_to">Counsellor</label>{{ form.assigned_to }}{{ form.assigned_to.errors }}</div>{% endif %}
+      </div>
+      <div class="row-title"><label for="id_follow_up_0">Next follow-up (IST)</label><button type="button" id="clear-time">Clear time</button></div>
+      <div class="fields">{{ form.follow_up }}</div>{{ form.follow_up.errors }}
+      <label for="id_new_note">Add a note</label>{{ form.new_note }}{{ form.new_note.errors }}
+      <div class="actions"><button class="btn primary" name="_save" type="submit">{% icon 'check' %}Save changes</button>
+      <a class="btn" href="{% add_preserved_filters leads %}">Cancel</a></div>
+    </form>
+    <section class="panel box">
+      <h2>{% icon 'clock' %}Activity &amp; notes</h2>
+      {% for note in history.notes %}<article><b>{{ note.author|default:"System" }}</b><small>{{ note.created_at|date:"j M Y, g:i A" }} IST</small><p>{{ note.text|linebreaksbr }}</p></article>{% empty %}<p>No notes recorded yet.</p>{% endfor %}
+    </section>
+  </div>
+  <section class="panel box">
+    <h2>{% icon 'inbox' %}Student enquiries</h2>
+    {% for item in history.enquiries %}
+    <article>
+      <small>{{ item.kind }} &middot; {{ item.created_at|date:"j M Y, g:i A" }} IST</small>
+      <h3>{{ item.course }}</h3>
+      {% if item.college %}<p>{{ item.college }}</p>{% endif %}
+      <p>{{ item.name }} &middot; {{ item.city }} &middot; {{ item.utm_source }}</p>
+      <a class="back" href="mailto:{{ item.email|urlencode }}">{% icon 'mail' %}{{ item.email }}</a>
+      {% if item.shortlist %}<p>{{ item.shortlist|linebreaksbr }}</p>{% endif %}
+      {% if item.message %}<p>{{ item.message|linebreaksbr }}</p>{% endif %}
+      <p><a href="{% url 'admin:admissions_enquiry_change' item.pk %}">{{ item.reference }} &nearr;</a></p>
+    </article>
+    {% empty %}<p>No enquiries recorded yet.</p>{% endfor %}
+    {% if history.enquiries|length == 30 %}<a href="{{ enquiries }}?q={{ student.phone }}">View all enquiries</a>{% endif %}
+  </section>
+</div>
+{% endwith %}
+{% endblock %}

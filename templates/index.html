@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="static/site.css">
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400..800&amp;display=swap" media="print" onload="this.media='all'">
   <script src="static/icons.js" defer></script>
-  <script src="static/catalogue.js" defer></script>
+  {% if live_catalogue %}{{ schools|json_script:"school-data" }}{% else %}<script src="static/catalogue.js" defer></script>{% endif %}
   <script src="static/directory.js" defer></script>
   <script src="static/footer-details.js" defer></script>
   <script src="static/site.js" defer></script>
@@ -24,11 +24,23 @@
   <main id="main">
 {% include "finder.html" %}
 {% include "directory.html" %}
+    <section class="wrap answers" aria-labelledby="questions-title">
+      <div>
+        <h2 id="questions-title">Before you apply</h2>
+        <button class="plain-link" data-info="about">Meet Career Jockey <i data-icon="ArrowUpRight"></i></button>
+      </div>
+      <div class="questions">
+        <details><summary>Where can I check fees and eligibility?</summary><p>Select the website on a college card and submit the Career Jockey enquiry form to continue. Check the current fee structure, entry requirements and deadlines for your course directly with the institution before you apply.</p></details>
+        <details><summary>Is counselling free?</summary><p>You can discuss your shortlist with a Career Jockey counsellor for free. Colleges set their own application and tuition fees.</p></details>
+        <details><summary>Can I explore without sharing my number?</summary><p>Yes. Search, compare and save colleges without a phone number. Saved colleges stay in this browser when storage is available.</p></details>
+        <details><summary>Does an enquiry secure a seat?</summary><p>No. An enquiry starts a conversation with a counsellor. You still need to apply to the institution, which makes the admission decision.</p></details>
+      </div>
+    </section>
     <section class="support" aria-labelledby="help-heading">
       <div class="wrap support-inner">
         <div><h2 id="help-heading">Need help choosing a college?</h2>
         <p>Talk through your shortlist, fees and eligibility with a counsellor.</p></div>
-        <button class="primary" data-request="Counselling">Request a free call</button>
+        <button class="primary" data-request="Counselling">Talk to a counsellor</button>
       </div>
     </section>
   </main>

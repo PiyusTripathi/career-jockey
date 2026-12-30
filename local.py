@@ -73,6 +73,15 @@ class Website(BaseHTTPRequestHandler):
     def do_POST(self):
         if not self.local_host() or urlsplit(self.path).path != API:
             return self.respond(404, {})
+        # Consume bounded bodies before rejecting an origin or CSRF token.
+        # Closing a Windows socket with unread input can discard the 403.
+        try:
+            size = int(self.headers.get("Content-Length", 0))
+        except ValueError:
+            size = 0
+        if not 0 < size <= LIMIT:
+            return self.respond(400, {"error": "Invalid request."})
+        body = self.rfile.read(size)
         if self.headers.get("Origin") != "http://" + self.headers["Host"]:
             return self.respond(403, {})
         try:
@@ -82,10 +91,9 @@ class Website(BaseHTTPRequestHandler):
         except (CookieError, KeyError, TypeError):
             return self.respond(403, {})
         try:
-            size = int(self.headers.get("Content-Length", 0))
-            if not 0 < size <= LIMIT or self.headers.get_content_type() != "application/json":
+            if self.headers.get_content_type() != "application/json":
                 return self.respond(400, {"error": "Invalid request."})
-            fields = validate(json.loads(self.rfile.read(size)))
+            fields = validate(json.loads(body))
             number = save(self.server.db, fields)
         except Invalid as exc:
             return self.respond(400, {"error": str(exc)})

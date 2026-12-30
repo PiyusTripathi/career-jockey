@@ -2,6 +2,19 @@
 
 The public site lets students explore programmes by subject, study mode and city, compare up to three colleges and request a call. The orange wordmark and square favicon are the supplied brand artwork. The campus image is illustrative. The directory links to universities' own pages and makes no affiliation, placement, ranking or fee claims.
 
+## Local staff access
+
+Double-click **Start-Admin.bat**. If no active administrator exists, choose a local administrator username and password in the terminal. The password is not displayed. Keep the terminal open and sign in at the printed staff URL. Use the student URL printed in that same window for test enquiries. Both use the same local database. The static file and Vercel preview do not provide staff access or store enquiries.
+
+## Admissions workflow
+
+1. Use a superuser for management. Under Add counsellor, create an individual staff login. Leave superuser status and extra permissions off. Deactivate departing staff after reassigning their students and appointments.
+2. Open Student leads and assign an owner. Counsellors see leads and enquiries assigned to them. Each lead keeps its enquiry history, status, dated notes and next contact time. Follow-ups appear on the dashboard when due. Reminders are in-app only.
+3. Open a future 30-minute slot at :00 or :30 in India time. Students can request a callback without selecting a time. A booked student is assigned to the available counsellor or their existing owner. Reassign active appointments from Counselling slots before changing the lead owner. Closed appointment records remain visible for review.
+4. Publish a college and at least one course with its official HTTPS link. Add verified fees, eligibility and client-approved files. Images are resized and converted to WebP. Photos and PDFs are stored in the database, so include them in backup sizing. Brochure links expire after 15 minutes. Students submit an enquiry before opening a university link.
+5. Download the workbook template from Import Excel. Use the exact course title or Other / undecided, and record consent only when permission was obtained. The upload skips duplicate phones and rejects invalid batches. In Student leads, Export Excel includes every matching lead across all pages, one row per phone with the latest enquiry. To limit the download, tick individual students or the current page and use Export selected. Changing page or filters clears the selection. Export all leads in the sidebar ignores filters. Protect downloaded files like the CRM itself.
+6. Source figures count enquiries with utm_source tags. Use website, meta, whatsapp or youtube on campaign links. Untagged forms count as Website. External chats and calls are not automatically imported.
+
 ## Review on Windows
 
 Double-click **Start-Website.bat** in this folder. It uses the project’s .venv, applies migrations to local db.sqlite3 and starts Django on a free loopback port. The homepage opens when the server has bound its port. Keep that window open during review. Press Ctrl+C there to stop it. Use sample details only.
@@ -12,7 +25,7 @@ Double-click **Start-Website.bat** in this folder. It uses the project’s .venv
 
 ## Django development
 
-This computer already has Django 5.2.20 installed in .venv. To restore dependencies offline on Windows x64 with CPython 3.12, use the verified wheels cached in `.deps\win312` on this computer. The wheel cache is excluded from Git.
+This computer already has Django 5.2.20 installed in .venv. The earlier offline cache covers the base Django installation only. Excel and image uploads also require openpyxl, et-xmlfile and Pillow. Use requirements.txt for a complete installation. The original Windows x64 CPython 3.12 wheels are cached in `.deps\win312` on this computer. The wheel cache is excluded from Git.
 
 ```powershell
 .\.venv\Scripts\python.exe -m pip install --no-index --find-links .deps\win312 --require-hashes -r requirements-win312.lock
@@ -36,7 +49,7 @@ Open http://127.0.0.1:8000/ for the student site and /admin/ for authorized staf
 ## Content and tests
 
 - Edit templates/index.html and its included navigation, finder, directory, footer and dialog files. Regenerate the offline homepage with `python build_home.py`.
-- Edit static/catalogue.js to update colleges and programmes. Keep the JSON array syntax, unique identifiers and official source links. Restart the server after edits. The same catalogue drives the search, enquiry options and server validation.
+- Use Colleges and Courses & brochures in the Django dashboard for live edits. The static preview and standalone review server still use static/catalogue.js. Changes there do not update an already migrated database.
 - CSS and script files live in static/. Source Serif 4 and DM Sans load from Google Fonts, with system fallbacks. The brand files and responsive WebP images load locally. Lucide attribution is in static/lucide-license.txt.
 - Run `python -m unittest tests.test_local -v` and `node --test tests/directory.test.cjs` for the independent HTTP, form, search and file checks. These use a temporary database.
 - Optional layout regression test requires Playwright and Chromium. Install them with `npm install --no-save --package-lock=false playwright` and `npx playwright install chromium`. Run `node tests/layout.cjs` for 12 viewport sizes with fallback fonts. CHROME_PATH can point to a local Chromium executable. Screenshots go to .build. Inspect again with web fonts and real devices before sign-off.

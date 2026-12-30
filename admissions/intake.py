@@ -20,13 +20,14 @@ def reference():
     return "CJ-" + secrets.token_hex(6).upper()
 
 
-def validate(data):
+def validate(data, programmes=None):
+    programmes = PROGRAMMES if programmes is None else programmes
     if not isinstance(data, dict):
         raise Invalid("Invalid enquiry.")
 
     def field(key, limit, minimum=0):
         value = data.get(key, "")
-        if not isinstance(value, str) or "\x00" in value or len(value) > limit or len(value.strip()) < minimum:
+        if not isinstance(value, str) or re.search(r"[\x00-\x08\x0b\x0c\x0e-\x1f\ud800-\udfff\ufffe\uffff]",value) or len(value) > limit or len(value.strip()) < minimum:
             raise Invalid("Please check the " + key.replace("_", " ") + " field.")
         return value.strip() if key == "message" else " ".join(value.split())
 
@@ -43,22 +44,22 @@ def validate(data):
     if kind not in {"Enquiry", "Counselling", "Scholarship"}:
         raise Invalid("Unknown request type.")
     course = field("course", 150)
-    if course not in COURSES:
+    if course != "Other / undecided" and course not in {pair[1] for pair in programmes.values()}:
         raise Invalid("Please choose a valid course.")
     programme, picks = field("programme", 64), data.get("shortlist", [])
-    if programme and programme not in PROGRAMMES:
+    if programme and programme not in programmes:
         raise Invalid("Please select a listed programme.")
-    if programme and course not in (PROGRAMMES[programme][1], "Other / undecided"):
+    if programme and course not in (programmes[programme][1], "Other / undecided"):
         raise Invalid("Please check your selected course and college.")
     if not isinstance(picks, list) or len(picks) > 3 or any(
-        not isinstance(p, str) or p not in PROGRAMMES for p in picks
-    ) or len({PROGRAMMES[p][0] for p in picks}) != len(picks):
+        not isinstance(p, str) or p not in programmes for p in picks
+    ) or len({programmes[p][0] for p in picks}) != len(picks):
         raise Invalid("Please check your shortlist.")
     return {
         "phone": phone, "name": field("name", 100, 2), "city": field("city", 80, 2),
         "email": email, "course": course, "kind": kind, "message": field("message", 1200),
-        "college": PROGRAMMES[programme][0] if programme else "",
-        "shortlist": "\n".join(" - ".join(PROGRAMMES[p]) for p in picks),
+        "college": programmes[programme][0] if programme else "",
+        "shortlist": "\n".join(" - ".join(programmes[p]) for p in picks),
         "utm_source": field("utm_source", 120) or "Website",
         "utm_medium": field("utm_medium", 120), "utm_campaign": field("utm_campaign", 120),
         "consent": True,

@@ -9,10 +9,15 @@ from django.core.exceptions import RequestDataTooBig, ValidationError
 from django.core.mail import send_mail
 from django.core.validators import validate_email
 from django.db import transaction
+from datetime import datetime, timezone as tz
+from django.utils import timezone
+from . import catalog
+from .models import Slot, Note
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
 from django.views.decorators.cache import never_cache
+from django.views.decorators.gzip import gzip_page
 from django.views.decorators.http import require_safe, require_http_methods
 
 from .intake import Invalid, LIMIT, validate
@@ -22,8 +27,11 @@ log = logging.getLogger(__name__)
 
 
 @require_safe
+@gzip_page
 def home(request):
-    return render(request, "index.html")
+    live = settings.ENVIRONMENT != "preview"
+    return render(request, "index.html", {"live_catalogue": live,
+                                         "schools": list(catalog.catalogue()) if live else []})
 
 
 def challenge_valid(token, hostname):
@@ -53,6 +61,43 @@ def notify(number):
         log.exception("Notification failed for %s", number)
 
 
+def open_slots():
+    return Slot.objects.filter(state="Available", starts__gt=timezone.now(),
+        counsellor__is_active=True, counsellor__is_staff=True, enquiry__isnull=True)
+
+
+class SlotTaken(Exception):
+    pass
+
+
+@transaction.atomic
+def record(info, slot_id):
+    lead, _ = Lead.objects.get_or_create(phone=info.pop("phone"))
+    entry = Enquiry.objects.create(lead=lead, **info)
+    result = {"reference": entry.reference}
+    if slot_id:
+        lead = Lead.objects.select_for_update().get(pk=lead.pk)
+        starts = datetime.fromtimestamp(int(slot_id),tz.utc)
+        options = open_slots().filter(starts=starts)
+        if lead.assigned_to_id:
+            options = options.filter(counsellor_id=lead.assigned_to_id)
+        slot = options.order_by("pk").first()
+        if not slot or Slot.objects.filter(state="Booked", enquiry__lead=lead, starts__gte=timezone.now()).exists():
+            raise SlotTaken
+        claimed = Slot.objects.filter(pk=slot.pk, state="Available", enquiry__isnull=True,
+            starts=slot.starts, counsellor_id=slot.counsellor_id).update(state="Booked", enquiry=entry)
+        if not claimed:
+            raise SlotTaken
+        lead.assigned_to_id = slot.counsellor_id
+        if lead.status not in ("Admitted","Closed"):
+            lead.status = "Counselling booked"
+        lead.save(update_fields=["assigned_to","status"])
+        result["appointment"] = str(slot)
+        Note.objects.create(lead=lead,text=f"Appointment booked for {slot}.")
+    transaction.on_commit(lambda: notify(entry.reference))
+    return result
+
+
 @never_cache
 @require_http_methods(["GET", "POST"])
 def enquiries(request):
@@ -61,14 +106,24 @@ def enquiries(request):
             return JsonResponse({"preview": True})
         return JsonResponse({"error": "Client preview only. Enquiries are not collected."}, status=503)
     if request.method == "GET":
-        return JsonResponse({"csrf": get_token(request), "siteKey": settings.TURNSTILE_SITE_KEY})
+        times = open_slots().order_by("starts").values_list("starts",flat=True).distinct()[:80]
+        slots = [{"id":str(int(t.timestamp())),"label":str(Slot(starts=t))} for t in times]
+        return JsonResponse({"csrf": get_token(request), "siteKey": settings.TURNSTILE_SITE_KEY, "slots": slots})
     if request.content_type != "application/json":
         return JsonResponse({"error": "Expected JSON."}, status=415)
     try:
         if len(request.body) > LIMIT:
             raise RequestDataTooBig()
         data = json.loads(request.body)
-        info = validate(data)
+        programmes = {code:(college,title) for code,college,title in
+                      catalog.available().values_list("code","college__name","title")}
+        info = validate(data, programmes)
+        slot_id = data.get("slot","")
+        if slot_id and (not isinstance(slot_id,str) or not slot_id.isascii() or not slot_id.isdigit() or len(slot_id)>10):
+            raise Invalid("Please select an available appointment.")
+        if data.get("brochure") and (not isinstance(data.get("programme"),str) or
+                not catalog.available().filter(code=data["programme"],brochure__isnull=False).exists()):
+            raise Invalid("This brochure is no longer available.")
         validate_email(info["email"])
     except RequestDataTooBig:
         return JsonResponse({"error": "Please shorten the message."}, status=413)
@@ -90,8 +145,10 @@ def enquiries(request):
     if not challenge_valid(data.get("cf-turnstile-response"), request.get_host().split(":")[0]):
         return JsonResponse({"error": "Please complete the verification again."}, status=400)
 
-    with transaction.atomic():
-        lead, _ = Lead.objects.get_or_create(phone=info.pop("phone"))
-        entry = Enquiry.objects.create(lead=lead, **info)
-        transaction.on_commit(lambda: notify(entry.reference))
-    return JsonResponse({"reference": entry.reference}, status=201)
+    try:
+        result = record(info, slot_id)
+    except SlotTaken:
+        return JsonResponse({"error":"This time cannot be reserved for this number. Choose another time or request a callback without a slot."},status=409)
+    if data.get("brochure"):
+        result["brochure"] = catalog.brochure_url(data["programme"])
+    return JsonResponse(result,status=201)

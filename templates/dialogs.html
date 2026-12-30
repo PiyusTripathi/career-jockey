@@ -14,6 +14,10 @@
       <button class="close icon-button" aria-label="Close" data-close><i data-icon="X"></i></button>
       <h2 id="form-title">Free admission counselling</h2>
       <p id="context"></p>
+      <div class="direct-contact" hidden>
+        <a class="chat-now" target="_blank" rel="noopener noreferrer"><i data-icon="WhatsApp"></i>WhatsApp</a>
+        <a class="call-now"><i data-icon="Phone"></i>Call us</a>
+      </div>
       <form id="lead" method="post" action="/api/enquiries/">
         <div class="fields">
           <label>Full name<input name="name" autocomplete="name" required minlength="2" maxlength="100"></label>
@@ -21,13 +25,16 @@
           <label>Email address<input type="email" name="email" autocomplete="email" required maxlength="254"></label>
           <label>City<input name="city" autocomplete="address-level2" required minlength="2" maxlength="80"></label>
           <label class="full">Course of interest<span class="select"><select name="course" required></select><i data-icon="ChevronDown"></i></span></label>
-          <label class="full">Questions <span class="optional">(optional)</span><textarea name="message" maxlength="1200" rows="2"></textarea></label>
+          <label class="full" id="slot-label" hidden>Counselling time (IST, optional)<span class="select"><select name="slot"></select><i data-icon="ChevronDown"></i></span></label>
+          <details class="full add-question"><summary>Add a question <span class="optional">(optional)</span></summary>
+            <textarea aria-label="Your question" name="message" maxlength="1200" rows="2"></textarea>
+          </details>
         </div>
         <label class="consent"><input name="consent" type="checkbox" required> I agree to be contacted by Career Jockey about my enquiry.</label>
         <div id="challenge"></div>
         <p id="form-error" role="alert"></p>
         <button type="submit" class="primary">Request a call</button>
       </form>
-      <div id="saved" hidden><p>Your request has been saved. Keep your reference number for follow-up.</p><button class="outline" data-close>Done</button></div>
+      <div id="saved" hidden><a id="download-pdf" class="primary" hidden>Download brochure</a><p>Your request has been saved. Keep your reference number for follow-up.</p><button class="outline" data-close>Done</button></div>
     </div>
   </dialog>

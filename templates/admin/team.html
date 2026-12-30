@@ -1,0 +1,10 @@
+{% extends "admin/workspace.html" %}
+{% block content %}
+<a class="back" href="{{ leads }}">&larr; Back to leads</a>
+<div class="heading"><h1>{{ title }}</h1></div>
+<form class="panel editor narrow" method="post">{% csrf_token %}
+<p>Each counsellor sees only their assigned leads and appointments.</p>
+{{ form.as_p }}
+<button class="btn primary">Create counsellor</button>
+</form>
+{% endblock %}

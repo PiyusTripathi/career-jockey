@@ -12,4 +12,9 @@ urlpatterns = [
 if settings.ENVIRONMENT == "preview":
     urlpatterns += [path("static/<path:path>", serve, {"insecure": True})]
 else:
-    urlpatterns += [path("admin/", admin.site.urls)]
+    from admissions import catalog
+    urlpatterns += [
+        path("college-photo/<slug:code>/", catalog.photo, name="college-photo"),
+        path("brochure/<str:token>/", catalog.brochure, name="brochure"),
+        path("admin/", admin.site.urls),
+    ]

@@ -1,0 +1,6 @@
+body {--primary:#5545bc;--secondary:#211c43;--accent:#ffc18c;--button-bg:#5947cf;--default-button-bg:#4836b7;--link-fg:#5642c3;--link-hover-color:#9076e8}
+#site-name small {font-size:11px;letter-spacing:2px;color:#ffc18c}
+#header {background:#191733}
+#site-name a:link,#site-name a:visited {color:white;font-weight:700}
+@media(prefers-color-scheme:dark){html[data-theme="auto"] body{--link-fg:#bcb1ff}}
+html[data-theme="dark"] body{--link-fg:#bcb1ff}

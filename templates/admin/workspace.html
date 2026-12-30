@@ -1,0 +1,67 @@
+{% load static crm %}<!doctype html>
+<html lang="en-IN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="robots" content="noindex,nofollow,noarchive">
+  <title>{% block page_title %}{{ title }}{% endblock %} | Career Jockey CRM</title>
+  <link rel="icon" href="{% static 'favicon.png' %}">
+  <script src="{% static 'admin/js/theme.js' %}"></script>
+  <link rel="stylesheet" href="{% static 'workspace.css' %}">
+  <script src="{% static 'workspace.js' %}" defer></script>
+</head>
+<body>
+{% include "admin/workspace_icons.html" %}
+{% url 'admin:admissions_lead_changelist' as leads %}
+{% url 'admin:admissions_slot_changelist' as slots %}
+{% url 'admin:admissions_enquiry_changelist' as enquiries %}
+{% url 'admin:crm_export' as export_url %}
+{% with page=request.resolver_match.url_name %}
+<a class="skip" href="#workspace">Skip to content</a>
+<div class="layout">
+  <aside id="rail" aria-label="Workspace navigation">
+    <a class="brand" href="{% url 'admin:index' %}"><img src="{% static 'favicon.png' %}" alt="" width="37" height="37">Career Jockey</a>
+    <nav>
+      <strong>Workspace</strong>
+      <a href="{% url 'admin:index' %}" {% if page == "index" %}aria-current="page"{% endif %}>{% icon 'grid' %}Overview</a>
+      <a href="{{ leads }}" {% if 'admissions_lead' in page and request.GET.follow != "due" %}aria-current="page"{% endif %}>{% icon 'users' %}Student leads</a>
+      <a href="{{ enquiries }}">{% icon 'inbox' %}Enquiries</a>
+      <a href="{{ leads }}?follow=due" {% if request.GET.follow == "due" %}aria-current="page"{% endif %}>{% icon 'clock' %}Due follow-ups</a>
+      <a href="{{ slots }}">{% icon 'calendar' %}Counselling slots</a>
+      {% if user.is_superuser %}
+      <strong>Management</strong>
+      <a href="{% url 'admin:admissions_college_changelist' %}">{% icon 'campus' %}Colleges</a>
+      <a href="{% url 'admin:admissions_programme_changelist' %}">{% icon 'book' %}Courses &amp; files</a>
+      <a href="{% url 'admin:auth_user_changelist' %}">{% icon 'team' %}Team accounts</a>
+      <a href="{% url 'admin:crm_counsellor' %}" {% if page == 'crm_counsellor' %}aria-current="page"{% endif %}>{% icon 'plus' %}Add counsellor</a>
+      <strong>Data</strong>
+      <a href="{% url 'admin:crm_import' %}" {% if page == 'crm_import' %}aria-current="page"{% endif %}>{% icon 'upload' %}Import Excel</a>
+      <a href="{{ export_url }}" download>{% icon 'download' %}Export all leads</a>
+      {% endif %}
+    </nav>
+    <div class="rail-end"><a href="{% url 'admin:password_change' %}">{% icon 'lock' %}Change password</a>
+      <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button>{% icon 'exit' %}Log out</button></form>
+    </div>
+  </aside>
+  <button class="shade" aria-label="Close navigation" hidden></button>
+  <div class="work">
+    <header class="top">
+      <button id="open-menu" class="square" aria-label="Navigation" aria-controls="rail" aria-expanded="false">{% icon 'menu' %}</button>
+      <div class="crumb"><a href="{% url 'admin:index' %}">Admissions</a>{% icon 'right' %}<b>{% block crumb %}{{ title }}{% endblock %}</b></div>
+      <a class="visit" href="/" target="_blank" rel="noopener">View website {% icon 'external' %}</a>
+      <button class="square" id="theme" title="Switch theme" aria-label="Switch theme">{% icon 'moon' %}{% icon 'sun' %}</button>
+      <details class="pop account">
+        <summary><span class="avatar">{{ user.username|initials }}</span><span class="profile-name"><b>{{ user.get_short_name|default:user.username }}</b><small>{% if user.is_superuser %}Administrator{% else %}Counsellor{% endif %}</small></span>{% icon 'down' %}</summary>
+        <div class="options"><a href="/" target="_blank" rel="noopener">{% icon 'external' %}View website</a><a href="{% url 'admin:password_change' %}">{% icon 'lock' %}Change password</a>
+          <form method="post" action="{% url 'admin:logout' %}">{% csrf_token %}<button>{% icon 'exit' %}Log out</button></form></div>
+      </details>
+    </header>
+    <main id="workspace">
+      {% for message in messages %}<div role="status" class="message {{ message.tags }}">{{ message }}</div>{% endfor %}
+      {% block content %}{% endblock %}
+    </main>
+  </div>
+</div>
+{% endwith %}
+</body>
+</html>

@@ -38,3 +38,19 @@ class EnquiryTests(TestCase):
         response = self.client.post(self.url, SAMPLE, content_type="application/json", HTTP_X_CSRFTOKEN=token)
         self.assertEqual(response.status_code, 400)
         self.assertFalse(Lead.objects.exists())
+    def test_college_link_enquiry(self):
+        token = self.client.get(self.url).json()["csrf"]
+        submission = {**SAMPLE, "kind": "Enquiry", "shortlist": []}
+        for phone, status in [("123", 400), ("9000000000", 201)]:
+            response = self.client.post(self.url, {**submission, "phone": phone},
+                                        content_type="application/json", HTTP_X_CSRFTOKEN=token)
+            self.assertEqual(response.status_code, status)
+        entry = Enquiry.objects.get()
+        self.assertEqual(entry.reference, response.json()["reference"])
+        self.assertEqual((entry.college, entry.course, entry.lead.phone), ("UPES", "MBA", "9000000000"))
+
+    @override_settings(ENVIRONMENT="preview")
+    def test_preview_does_not_store_details(self):
+        self.assertEqual(self.client.get(self.url).json(), {"preview": True})
+        self.assertEqual(Client().post(self.url, SAMPLE, content_type="application/json").status_code, 503)
+        self.assertFalse(Enquiry.objects.exists())
